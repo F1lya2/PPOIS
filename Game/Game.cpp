@@ -161,8 +161,11 @@ void Game::chooseAtCemetery() {
 
     if (choice == 1) {
         Story::touchBlade(hero);
-        std::cout << "Состояние получено: " << States::name(Effect::Curse) << ".\n"
-                  << "Мёртвый воин пробуждается. Начинается бой.\nПобеда.\n";
+        std::cout << "Состояние получено: ";
+        Console::printStyled(States::name(Effect::Curse), TextStyle::Curse);
+        std::cout << ".\nИз гроба донёсся свист...\n";
+        Console::pulseLine("Мёртвый воин открыл глаза.");
+        std::cout << "Начинается бой.\nПобеда.\n";
         // По путеводителю пошаговый бой в этой сцене пока заменён победой по сюжету.
         hero.addItem(ItemId::WhistlingDeath);
         hero.equip(ItemId::WhistlingDeath);
@@ -221,7 +224,9 @@ void Game::showHero() const {
     for (int i = 0; i < static_cast<int>(Effect::Count); ++i) {
         const auto effect = static_cast<Effect>(i);
         if (hero.states().has(effect)) {
-            std::cout << (any ? ", " : " ") << States::name(effect);
+            std::cout << (any ? ", " : " ");
+            const auto style = effect == Effect::Curse ? TextStyle::Curse : TextStyle::Default;
+            Console::printStyled(States::name(effect), style);
             any = true;
         }
     }
