@@ -2,6 +2,7 @@
 #include "../Console.hpp"
 #include "../Dialogue/Dialogue.hpp"
 #include "../Story/Story.hpp"
+#include "HeroPortrait.hpp"
 
 #include <array>
 //#include <iomanip>
@@ -81,6 +82,7 @@ bool Game::selectHero() {
                   << "\n\nПредыстория:\n" << entry.background << "\n\n";
         printModifiers(hero);
         printItem(item(entry.startingItem));
+        std::cout << '\n' << heroPortrait(id);
 
         if (Console::choose({"Начать путешествие", "Вернуться к выбору"}) == 1) {
             state_ = {hero, ChapterStage::Outskirts};
