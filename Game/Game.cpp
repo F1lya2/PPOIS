@@ -151,6 +151,8 @@ void Game::showScene() const {
 }
 
 void Game::chooseAtCemetery() {
+    using namespace std::chrono_literals;
+
     Character& hero = state_.hero;
     const int choice = Dialogue::run({
         {"Взять Свистящую смерть?", {
@@ -163,8 +165,10 @@ void Game::chooseAtCemetery() {
         Story::touchBlade(hero);
         std::cout << "Состояние получено: ";
         Console::printStyled(States::name(Effect::Curse), TextStyle::Curse);
-        std::cout << ".\nИз гроба донёсся свист...\n";
-        Console::pulseLine("Мёртвый воин открыл глаза.");
+        std::cout << ".\n";
+        Console::pauseFor(2s);
+        Console::typeLine("Из гроба донёсся свист...");
+        Console::blinkLine("Мёртвый воин открыл глаза.");
         std::cout << "Начинается бой.\nПобеда.\n";
         // По путеводителю пошаговый бой в этой сцене пока заменён победой по сюжету.
         hero.addItem(ItemId::WhistlingDeath);

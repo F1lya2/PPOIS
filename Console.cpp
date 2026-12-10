@@ -40,17 +40,52 @@ void Console::printStyled(std::string_view text, TextStyle style) {
     std::cout << code << text << "\x1b[0m";
 }
 
-void Console::pulseLine(std::string_view text) {
+void Console::pauseFor(std::chrono::milliseconds duration) {
+    if (!supportsEffects()) {
+        return;
+    }
+    std::cout << std::flush;
+    std::this_thread::sleep_for(duration);
+}
+
+void Console::typeLine(std::string_view text) {
     if (!supportsEffects()) {
         std::cout << text << '\n';
         return;
     }
 
     using namespace std::chrono_literals;
-    // Draw the same line twice, ending with the brighter version.
-    std::cout << "\x1b[31m" << text << "\x1b[0m" << std::flush;
-    std::this_thread::sleep_for(150ms);
-    std::cout << '\r';
+    std::size_t start = 0;
+    while (start < text.size()) {
+        // Write all bytes of a UTF-8 character before pausing.
+        std::size_t end = start + 1;
+        while (end < text.size() &&
+               (static_cast<unsigned char>(text[end]) & 0xC0) == 0x80) {
+            ++end;
+        }
+        std::cout << text.substr(start, end - start) << std::flush;
+        if (end < text.size()) {
+            std::this_thread::sleep_for(65ms);
+        }
+        start = end;
+    }
+    std::cout << '\n';
+}
+
+void Console::blinkLine(std::string_view text) {
+    if (!supportsEffects()) {
+        std::cout << text << '\n';
+        return;
+    }
+
+    using namespace std::chrono_literals;
+    for (int flash = 0; flash < 3; ++flash) {
+        printStyled(text, TextStyle::Danger);
+        std::cout << std::flush;
+        std::this_thread::sleep_for(400ms);
+        std::cout << "\r\x1b[2K" << std::flush;
+        std::this_thread::sleep_for(250ms);
+    }
     printStyled(text, TextStyle::Danger);
     std::cout << '\n';
 }
