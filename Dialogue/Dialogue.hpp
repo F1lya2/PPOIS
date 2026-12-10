@@ -1,6 +1,7 @@
 #pragma once
 
 #include "../Character/Character.hpp"
+#include "../Console.hpp"
 
 #include <string>
 #include <vector>
@@ -16,6 +17,7 @@ struct DialogueChoice {
 struct DialogueNode {
     std::string text;
     std::vector<DialogueChoice> choices;
+    TextStyle style = TextStyle::Default;
 };
 
 class Dialogue {

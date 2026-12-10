@@ -1,5 +1,4 @@
 #include "Dialogue.hpp"
-#include "../Console.hpp"
 
 int Dialogue::run(const std::vector<DialogueNode>& nodes, const Character& hero) {
     if (nodes.empty()) {
@@ -9,7 +8,8 @@ int Dialogue::run(const std::vector<DialogueNode>& nodes, const Character& hero)
     int current = 0;
     while (current >= 0) {
         const DialogueNode& node = nodes.at(current);
-        std::cout << node.text << '\n';
+        Console::printStyled(node.text, node.style);
+        std::cout << '\n';
 
         std::vector<std::string> options;
         for (const auto& choice : node.choices) {

@@ -9,8 +9,10 @@
 #include <vector>
 
 namespace {
-void printScene(const Scene& scene) {
-    std::cout << "\n== " << scene.title << " ==\n" << scene.description << '\n';
+void printScene(const Scene& scene, TextStyle style) {
+    std::cout << "\n== ";
+    Console::printStyled(scene.title, style);
+    std::cout << " ==\n" << scene.description << '\n';
 }
 
 void printItem(const Item& entry) {
@@ -133,11 +135,11 @@ void Game::playChapter() {
 void Game::showScene() const {
     switch (state_.stage) {
         case ChapterStage::Outskirts:
-            printScene(Story::outskirts());
-            printScene(Story::grotto());
+            printScene(Story::outskirts(), TextStyle::Forest);
+            printScene(Story::grotto(), TextStyle::Cold);
             break;
         case ChapterStage::Cemetery:
-            printScene(Story::cemetery());
+            printScene(Story::cemetery(), TextStyle::Cold);
             break;
         case ChapterStage::BladeLeft:
             std::cout << "Свистящая смерть осталась в гробу.\nКонец главы.\n";
@@ -154,7 +156,7 @@ void Game::chooseAtCemetery() {
         {"Взять Свистящую смерть?", {
             {"Взять оружие", -1},
             {"Оставить оружие", -2},
-        }}
+        }, TextStyle::Cold}
     }, hero);
 
     if (choice == 1) {
