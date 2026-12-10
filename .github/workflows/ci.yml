@@ -1,0 +1,76 @@
+name: VERMIS CI/CD
+
+on:
+  push:
+    branches:
+      - main
+      - stasy_feature
+      - 'feature/**'
+    tags:
+      - 'vermis-v*'
+  pull_request:
+    branches:
+      - main
+      - stasy_feature
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: VERMIS — build and lint
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y g++ make cppcheck
+
+      - name: Build
+        run: make
+
+      - name: Run cppcheck
+        run: cppcheck --std=c++17 --enable=warning,performance --check-level=exhaustive --error-exitcode=1 .
+
+      - name: Package Linux executable
+        run: tar -czf vermis-linux-x86_64.tar.gz vermes
+
+      - name: Verify packaged executable
+        run: |
+          release_dir="$(mktemp -d)"
+          tar -xzf vermis-linux-x86_64.tar.gz -C "$release_dir"
+          test -x "$release_dir/vermes"
+          timeout 10s "$release_dir/vermes" </dev/null
+
+      - name: Upload verified build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: vermis-linux-x86_64
+          path: vermis-linux-x86_64.tar.gz
+          if-no-files-found: error
+
+  release:
+    name: Publish VERMIS release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/vermis-v')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Download verified Linux archive
+        uses: actions/download-artifact@v4
+        with:
+          name: vermis-linux-x86_64
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" vermis-linux-x86_64.tar.gz \
+            --verify-tag --title "VERMIS $GITHUB_REF_NAME" --generate-notes
