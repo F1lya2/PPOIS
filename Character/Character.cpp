@@ -28,6 +28,28 @@ void Character::takeDamage(int damage) {
     hp_ -= std::clamp(damage, 0, hp_);
 }
 
+std::string Character::healthBar(std::size_t width) const {
+    // Keep the bar compact even if a caller supplies an unusually large width.
+    width = std::clamp(width, std::size_t{1}, std::size_t{30});
+
+    const int maximum = std::max(1, maxHp());
+    const int current = std::clamp(hp_, 0, maximum);
+    const std::size_t filled =
+        (static_cast<std::size_t>(current) * width +
+         static_cast<std::size_t>(maximum) / 2) /
+        static_cast<std::size_t>(maximum);
+
+    std::string result = "[";
+    for (std::size_t i = 0; i < width; ++i) {
+        result += (i < filled ? "█" : "░");
+    }
+    result += "] ";
+    result += std::to_string(current);
+    result += "/";
+    result += std::to_string(maximum);
+    return result;
+}
+
 States& Character::states() { return states_; }
 const States& Character::states() const { return states_; }
 

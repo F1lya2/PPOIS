@@ -4,6 +4,7 @@
 
 #include <array>
 #include <cstddef>
+#include <string>
 #include <vector>
 
 enum class HeroId { WanderingAngel, Seer };
@@ -42,6 +43,9 @@ public:
     int hp() const;
     int maxHp() const;
     void takeDamage(int damage);
+
+    // Returns a text health bar, for example: [████████░░] 8/10.
+    std::string healthBar(std::size_t width = 10) const;
 
     States& states();
     const States& states() const;
