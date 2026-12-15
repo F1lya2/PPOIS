@@ -6,9 +6,9 @@
 #include <cstddef>
 #include <vector>
 
-enum class HeroId { WanderingAngel, Seer, ChildSeeker, Count };
+enum class HeroId { WanderingAngel, Seer, ChildSeeker, FallenHero, Count };
 enum class Stat { Strength, Constitution, Dexterity, Intellect, Wisdom, Charisma, Count };
-enum class ItemId { None, SerpentFang, HerbPouch, WhistlingDeath, MotherDoll, Count };
+enum class ItemId { None, SerpentFang, HerbPouch, WhistlingDeath, MotherDoll, BrokenBadge, Count };
 
 using Modifiers = std::array<int, static_cast<std::size_t>(Stat::Count)>;
 
