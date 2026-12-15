@@ -3,7 +3,6 @@
 #include "../Dialogue/Dialogue.hpp"
 #include "../Story/Story.hpp"
 
-#include <array>
 //#include <iomanip>
 #include <string>
 #include <vector>
@@ -67,16 +66,20 @@ void Game::run() {
 }
 
 bool Game::selectHero() {
-    const std::array<HeroId, 2> heroes{HeroId::WanderingAngel, HeroId::Seer};
+    const int heroCount = static_cast<int>(HeroId::Count);
+    std::vector<std::string> options;
+    for (int i = 0; i < heroCount; ++i) {
+        options.emplace_back(profile(static_cast<HeroId>(i)).name);
+    }
+    options.emplace_back("Назад");
+
     while (std::cin) {
-        const int choice = Console::choose({
-            profile(heroes[0]).name, profile(heroes[1]).name, "Назад"
-        });
-        if (choice == 0 || choice == 3) {
+        const int choice = Console::choose(options);
+        if (choice == 0 || choice > heroCount) {
             return false;
         }
 
-        const HeroId id = heroes[choice - 1];
+        const auto id = static_cast<HeroId>(choice - 1);
         const HeroProfile& entry = profile(id);
         const Character hero(id);
         std::cout << '\n' << entry.name << '\n' << entry.description
