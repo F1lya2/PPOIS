@@ -227,6 +227,7 @@ void Game::showHero() const {
     const Character& hero = state_.hero;
     std::cout << '\n' << profile(hero.id()).name << '\n';
     printModifiers(hero);
+    std::cout << "Здоровье: " << hero.healthBar() << '\n';
     printWeapon(hero);
     std::cout << "Состояния:";
     bool any = false;

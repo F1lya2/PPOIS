@@ -56,6 +56,6 @@ std::string_view heroPortrait(HeroId id) {
     switch (id) {
         case HeroId::WanderingAngel: return WanderingAngel;
         case HeroId::Seer: return Seer;
+        default: return {};
     }
-    return {};
 }
