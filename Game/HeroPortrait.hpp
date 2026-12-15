@@ -14,4 +14,4 @@ struct HeroPortraitView {
 };
 
 HeroPortraitView heroPortrait(HeroId id);
-std::ostream& operator<<(std::ostream& out, HeroPortraitView portrait);
+std::ostream& operator<<(std::ostream& out, const HeroPortraitView& portrait);

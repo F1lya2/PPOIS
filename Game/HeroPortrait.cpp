@@ -31,7 +31,7 @@ bool animatePortrait(const std::ostream& out) {
 }
 }
 
-std::ostream& operator<<(std::ostream& out, HeroPortraitView portrait) {
+std::ostream& operator<<(std::ostream& out, const HeroPortraitView& portrait) {
     if (!animatePortrait(out)) {
         return out << portrait.text;
     }
@@ -105,6 +105,6 @@ HeroPortraitView heroPortrait(HeroId id) {
     switch (id) {
         case HeroId::WanderingAngel: return WanderingAngel;
         case HeroId::Seer: return Seer;
+        default: return {};
     }
-    return {};
 }
