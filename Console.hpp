@@ -1,12 +1,21 @@
 #pragma once
 
+#include <chrono>
 #include <iostream>
 #include <sstream>
 #include <string>
+#include <string_view>
 #include <vector>
+
+enum class TextStyle { Default, Forest, Cold, Curse, Danger };
 
 class Console {
 public:
+    static void printStyled(std::string_view text, TextStyle style);
+    static void pauseFor(std::chrono::milliseconds duration);
+    static void typeLine(std::string_view text);
+    static void blinkLine(std::string_view text);
+
     // Ноль означает, что поток ввода закрыт.
     static int choose(const std::vector<std::string>& options) {
         for (std::size_t i = 0; i < options.size(); ++i) {

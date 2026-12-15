@@ -4,14 +4,15 @@
 #include "../Story/Story.hpp"
 #include "HeroPortrait.hpp"
 
-#include <array>
 //#include <iomanip>
 #include <string>
 #include <vector>
 
 namespace {
-void printScene(const Scene& scene) {
-    std::cout << "\n== " << scene.title << " ==\n" << scene.description << '\n';
+void printScene(const Scene& scene, TextStyle style) {
+    std::cout << "\n== ";
+    Console::printStyled(scene.title, style);
+    std::cout << " ==\n" << scene.description << '\n';
 }
 
 void printItem(const Item& entry) {
@@ -66,16 +67,20 @@ void Game::run() {
 }
 
 bool Game::selectHero() {
-    const std::array<HeroId, 2> heroes{HeroId::WanderingAngel, HeroId::Seer};
+    const int heroCount = static_cast<int>(HeroId::Count);
+    std::vector<std::string> options;
+    for (int i = 0; i < heroCount; ++i) {
+        options.emplace_back(profile(static_cast<HeroId>(i)).name);
+    }
+    options.emplace_back("Назад");
+
     while (std::cin) {
-        const int choice = Console::choose({
-            profile(heroes[0]).name, profile(heroes[1]).name, "Назад"
-        });
-        if (choice == 0 || choice == 3) {
+        const int choice = Console::choose(options);
+        if (choice == 0 || choice > heroCount) {
             return false;
         }
 
-        const HeroId id = heroes[choice - 1];
+        const auto id = static_cast<HeroId>(choice - 1);
         const HeroProfile& entry = profile(id);
         const Character hero(id);
         std::cout << '\n' << entry.name << '\n' << entry.description
@@ -135,11 +140,11 @@ void Game::playChapter() {
 void Game::showScene() const {
     switch (state_.stage) {
         case ChapterStage::Outskirts:
-            printScene(Story::outskirts());
-            printScene(Story::grotto());
+            printScene(Story::outskirts(), TextStyle::Forest);
+            printScene(Story::grotto(), TextStyle::Cold);
             break;
         case ChapterStage::Cemetery:
-            printScene(Story::cemetery());
+            printScene(Story::cemetery(), TextStyle::Cold);
             break;
         case ChapterStage::BladeLeft:
             std::cout << "Свистящая смерть осталась в гробу.\nКонец главы.\n";
@@ -151,18 +156,25 @@ void Game::showScene() const {
 }
 
 void Game::chooseAtCemetery() {
+    using namespace std::chrono_literals;
+
     Character& hero = state_.hero;
     const int choice = Dialogue::run({
         {"Взять Свистящую смерть?", {
             {"Взять оружие", -1},
             {"Оставить оружие", -2},
-        }}
+        }, TextStyle::Cold}
     }, hero);
 
     if (choice == 1) {
         Story::touchBlade(hero);
-        std::cout << "Состояние получено: " << States::name(Effect::Curse) << ".\n"
-                  << "Мёртвый воин пробуждается. Начинается бой.\nПобеда.\n";
+        std::cout << "Состояние получено: ";
+        Console::printStyled(States::name(Effect::Curse), TextStyle::Curse);
+        std::cout << ".\n";
+        Console::pauseFor(2s);
+        Console::typeLine("Из гроба донёсся свист...");
+        Console::blinkLine("Мёртвый воин открыл глаза.");
+        std::cout << "Начинается бой.\nПобеда.\n";
         // По путеводителю пошаговый бой в этой сцене пока заменён победой по сюжету.
         hero.addItem(ItemId::WhistlingDeath);
         hero.equip(ItemId::WhistlingDeath);
@@ -215,13 +227,16 @@ void Game::showHero() const {
     const Character& hero = state_.hero;
     std::cout << '\n' << profile(hero.id()).name << '\n';
     printModifiers(hero);
+    std::cout << "Здоровье: " << hero.healthBar() << '\n';
     printWeapon(hero);
     std::cout << "Состояния:";
     bool any = false;
     for (int i = 0; i < static_cast<int>(Effect::Count); ++i) {
         const auto effect = static_cast<Effect>(i);
         if (hero.states().has(effect)) {
-            std::cout << (any ? ", " : " ") << States::name(effect);
+            std::cout << (any ? ", " : " ");
+            const auto style = effect == Effect::Curse ? TextStyle::Curse : TextStyle::Default;
+            Console::printStyled(States::name(effect), style);
             any = true;
         }
     }

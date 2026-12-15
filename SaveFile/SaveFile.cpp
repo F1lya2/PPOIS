@@ -51,8 +51,8 @@ bool SaveFile::read(GameState& state) const {
     if (!(in >> signature >> version) || signature != "VERMIS_SAVE" || version != 1 ||
         !(in >> stage >> heroId >> hp >> equipped >> cursed >> whistleUsed >> count) ||
         stage < 0 || stage > static_cast<int>(ChapterStage::BladeTaken) ||
-        heroId < 0 || heroId > static_cast<int>(HeroId::Seer) ||
-        equipped < 0 || equipped > static_cast<int>(ItemId::WhistlingDeath) ||
+        heroId < 0 || heroId >= static_cast<int>(HeroId::Count) ||
+        equipped < 0 || equipped >= static_cast<int>(ItemId::Count) ||
         count < 0 || count > 2) {
         return false;
     }
