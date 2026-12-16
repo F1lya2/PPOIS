@@ -1,5 +1,6 @@
 #include "Console.hpp"
 
+#include <array>
 #include <chrono>
 #include <cstdlib>
 #include <thread>
@@ -25,9 +26,16 @@ std::string_view color(TextStyle style) {
         case TextStyle::Cold: return "\x1b[96m";
         case TextStyle::Curse: return "\x1b[95m";
         case TextStyle::Danger: return "\x1b[91m";
+        case TextStyle::Victory: return "\x1b[92m";
         case TextStyle::Default: return {};
     }
     return {};
+}
+
+void redrawLine(std::string_view text, TextStyle style, std::size_t indent = 0) {
+    std::cout << "\r\x1b[2K" << std::string(indent, ' ');
+    Console::printStyled(text, style);
+    std::cout << std::flush;
 }
 }
 
@@ -48,13 +56,15 @@ void Console::pauseFor(std::chrono::milliseconds duration) {
     std::this_thread::sleep_for(duration);
 }
 
-void Console::typeLine(std::string_view text) {
+void Console::typeLine(std::string_view text, TextStyle style,
+                       std::chrono::milliseconds interval) {
     if (!supportsEffects()) {
         std::cout << text << '\n';
         return;
     }
 
-    using namespace std::chrono_literals;
+    const std::string_view code = color(style);
+    std::cout << code;
     std::size_t start = 0;
     while (start < text.size()) {
         // Write all bytes of a UTF-8 character before pausing.
@@ -65,14 +75,17 @@ void Console::typeLine(std::string_view text) {
         }
         std::cout << text.substr(start, end - start) << std::flush;
         if (end < text.size()) {
-            std::this_thread::sleep_for(65ms);
+            std::this_thread::sleep_for(interval);
         }
         start = end;
+    }
+    if (!code.empty()) {
+        std::cout << "\x1b[0m";
     }
     std::cout << '\n';
 }
 
-void Console::blinkLine(std::string_view text) {
+void Console::blinkLine(std::string_view text, TextStyle style) {
     if (!supportsEffects()) {
         std::cout << text << '\n';
         return;
@@ -80,12 +93,50 @@ void Console::blinkLine(std::string_view text) {
 
     using namespace std::chrono_literals;
     for (int flash = 0; flash < 3; ++flash) {
-        printStyled(text, TextStyle::Danger);
-        std::cout << std::flush;
+        redrawLine(text, style);
         std::this_thread::sleep_for(400ms);
         std::cout << "\r\x1b[2K" << std::flush;
         std::this_thread::sleep_for(250ms);
     }
-    printStyled(text, TextStyle::Danger);
+    redrawLine(text, style);
+    std::cout << '\n';
+}
+
+void Console::shakeLine(std::string_view text, TextStyle style) {
+    if (!supportsEffects()) {
+        std::cout << text << '\n';
+        return;
+    }
+
+    using namespace std::chrono_literals;
+    constexpr std::array<std::size_t, 6> offsets{0, 3, 1, 4, 2, 0};
+    for (std::size_t frame = 0; frame < 25; ++frame) {
+        redrawLine(text, style, offsets[frame % offsets.size()]);
+        std::this_thread::sleep_for(80ms);
+    }
+    redrawLine(text, style);
+    std::cout << '\n';
+}
+
+void Console::fadeLine(const std::vector<std::string>& frames) {
+    if (frames.empty()) {
+        return;
+    }
+    if (!supportsEffects()) {
+        std::cout << frames.back() << '\n';
+        return;
+    }
+
+    using namespace std::chrono_literals;
+    redrawLine(frames.front(), TextStyle::Danger);
+    std::this_thread::sleep_for(100ms);
+    redrawLine(frames.front(), TextStyle::Default);
+    std::this_thread::sleep_for(75ms);
+
+    for (const std::string& frame : frames) {
+        redrawLine(frame, TextStyle::Danger);
+        std::this_thread::sleep_for(55ms);
+    }
+    redrawLine(frames.back(), TextStyle::Default);
     std::cout << '\n';
 }
