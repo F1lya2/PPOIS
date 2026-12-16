@@ -3,18 +3,20 @@
 #include "../Dialogue/Dialogue.hpp"
 #include "../Story/Story.hpp"
 #include "HeroPortrait.hpp"
+#include "SceneArt.hpp"
 #include "SkeletonBattle.hpp"
 
 //#include <iomanip>
 #include <string>
 #include <utility>
+#include <string_view>
 #include <vector>
 
 namespace {
-void printScene(const Scene& scene, TextStyle style) {
+void printScene(const Scene& scene, TextStyle style, std::string_view illustration = {}) {
     std::cout << "\n== ";
     Console::printStyled(scene.title, style);
-    std::cout << " ==\n" << scene.description << '\n';
+    std::cout << " ==\n" << illustration << scene.description << '\n';
 }
 
 void printItem(const Item& entry) {
@@ -146,7 +148,8 @@ void Game::showScene() const {
             printScene(Story::grotto(), TextStyle::Cold);
             break;
         case ChapterStage::Cemetery:
-            printScene(Story::cemetery(), TextStyle::Cold);
+            printScene(Story::cemetery(), TextStyle::Cold, SceneArt::Cemetery);
+            std::cout << '\n' << SceneArt::Skeleton;
             break;
         case ChapterStage::BladeLeft:
             std::cout << "Свистящая смерть осталась в гробу.\nКонец главы.\n";
@@ -160,6 +163,7 @@ void Game::showScene() const {
 bool Game::chooseAtCemetery() {
     using namespace std::chrono_literals;
 
+    std::cout << '\n' << HeroPortraitView{SceneArt::WhistlingDeath};
     const int choice = Dialogue::run({
         {"Взять Свистящую смерть?", {
             {"Взять оружие", -1},
