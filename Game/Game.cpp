@@ -1,5 +1,6 @@
 #include "../Game/Game.hpp"
 #include "../Console.hpp"
+#include "../Dialogue/Dialogue.hpp"
 #include "../Story/Story.hpp"
 #include "HeroPortrait.hpp"
 #include "SceneArt.hpp"
@@ -8,6 +9,7 @@
 //#include <iomanip>
 #include <string>
 #include <utility>
+#include <string_view>
 #include <vector>
 
 namespace {
@@ -161,9 +163,13 @@ void Game::showScene() const {
 bool Game::chooseAtCemetery() {
     using namespace std::chrono_literals;
 
-    Console::printStyled("Взять свистящую смерть?", TextStyle::Cold);
     std::cout << '\n' << HeroPortraitView{SceneArt::WhistlingDeath};
-    const int choice = Console::choose({"Взять оружие", "Оставить оружие"});
+    const int choice = Dialogue::run({
+        {"Взять Свистящую смерть?", {
+            {"Взять оружие", -1},
+            {"Оставить оружие", -2},
+        }, TextStyle::Cold}
+    }, state_.hero);
 
     if (choice == 1) {
         Character hero = state_.hero;

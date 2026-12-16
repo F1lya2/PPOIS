@@ -7,9 +7,9 @@
 #include <string>
 #include <vector>
 
-enum class HeroId { WanderingAngel, Seer };
+enum class HeroId { WanderingAngel, Seer, ChildSeeker, FallenHero, PrincessNail, Count };
 enum class Stat { Strength, Constitution, Dexterity, Intellect, Wisdom, Charisma, Count };
-enum class ItemId { None, SerpentFang, HerbPouch, WhistlingDeath };
+enum class ItemId { None, SerpentFang, HerbPouch, WhistlingDeath, MotherDoll, BrokenBadge, TokenOfLoyalty, Count };
 
 using Modifiers = std::array<int, static_cast<std::size_t>(Stat::Count)>;
 
@@ -46,6 +46,7 @@ public:
 
     // Returns a text health bar, for example: [████████░░] 8/10.
     std::string healthBar(std::size_t width = 10) const;
+    static std::string formatHealthBar(int hp, int maxHp, std::size_t width = 10);
 
     States& states();
     const States& states() const;

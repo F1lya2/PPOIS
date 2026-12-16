@@ -29,11 +29,15 @@ void Character::takeDamage(int damage) {
 }
 
 std::string Character::healthBar(std::size_t width) const {
+    return formatHealthBar(hp_, maxHp(), width);
+}
+
+std::string Character::formatHealthBar(int hp, int maxHp, std::size_t width) {
     // Keep the bar compact even if a caller supplies an unusually large width.
     width = std::clamp(width, std::size_t{1}, std::size_t{30});
 
-    const int maximum = std::max(1, maxHp());
-    const int current = std::clamp(hp_, 0, maximum);
+    const int maximum = std::max(1, maxHp);
+    const int current = std::clamp(hp, 0, maximum);
     const std::size_t filled =
         (static_cast<std::size_t>(current) * width +
          static_cast<std::size_t>(maximum) / 2) /
