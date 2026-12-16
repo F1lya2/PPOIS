@@ -181,11 +181,14 @@ bool Game::chooseAtCemetery() {
             return false;
         }
         if (result == BattleResult::Defeat) {
-            std::cout << "\nПоражение. Мёртвый воин остался у гроба.\n";
+            std::cout << '\n';
+            Console::typeLine("ПОРАЖЕНИЕ", TextStyle::Danger, 140ms);
+            std::cout << "Мёртвый воин остался у гроба.\n";
             return false;
         }
 
-        std::cout << "\nПобеда.\n";
+        std::cout << '\n';
+        Console::blinkLine("ПОБЕДА", TextStyle::Victory);
         hero.addItem(ItemId::WhistlingDeath);
         hero.equip(ItemId::WhistlingDeath);
         state_ = {std::move(hero), ChapterStage::BladeTaken};
