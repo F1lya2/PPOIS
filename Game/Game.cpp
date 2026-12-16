@@ -148,6 +148,7 @@ void Game::showScene() const {
             break;
         case ChapterStage::Cemetery:
             printScene(Story::cemetery(), TextStyle::Cold, SceneArt::Cemetery);
+            std::cout << '\n' << SceneArt::Skeleton;
             break;
         case ChapterStage::BladeLeft:
             std::cout << "Свистящая смерть осталась в гробу.\nКонец главы.\n";
