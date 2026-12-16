@@ -1,0 +1,259 @@
+#include "../Game/Game.hpp"
+#include "../Console.hpp"
+#include "../Dialogue/Dialogue.hpp"
+#include "../Story/Story.hpp"
+#include "HeroPortrait.hpp"
+#include "SceneArt.hpp"
+#include "SkeletonBattle.hpp"
+
+//#include <iomanip>
+#include <string>
+#include <utility>
+#include <vector>
+
+namespace {
+void printScene(const Scene& scene, TextStyle style, std::string_view illustration = {}) {
+    std::cout << "\n== ";
+    Console::printStyled(scene.title, style);
+    std::cout << " ==\n" << illustration << scene.description << '\n';
+}
+
+void printItem(const Item& entry) {
+    std::cout << '\n' << entry.name << '\n' << entry.description << '\n';
+}
+
+void printModifiers(const Character& hero) {
+    for (int i = 0; i < static_cast<int>(Stat::Count); ++i) {
+        const auto stat = static_cast<Stat>(i);
+        const int modifier = hero.stat(stat);
+        std::cout << statName(stat) << ' ';
+        if (modifier > 0) {
+            std::cout << std::showpos << modifier << std::noshowpos;
+        } else {
+            std::cout << modifier;
+        }
+        std::cout << '\n';
+    }
+}
+
+void printWeapon(const Character& hero) {
+    const Item& weapon = hero.weapon();
+    std::cout << "Оружие: " << weapon.name << '\n';
+    if (weapon.attackBonus != 0 || weapon.damageBonus != 0) {
+        std::cout << std::showpos << "Бонус к атаке " << weapon.attackBonus
+                  << " | Бонус к урону " << weapon.damageBonus << std::noshowpos << '\n';
+    }
+}
+}
+
+void Game::run() {
+    while (std::cin) {
+        std::cout << "\n=== VERMIS ===\n";
+        switch (Console::choose({"Новая игра", "Загрузить игру", "Выход"})) {
+            case 1:
+                if (selectHero()) {
+                    playChapter();
+                }
+                break;
+            case 2:
+                if (save_.read(state_)) {
+                    std::cout << "Сохранение загружено.\n";
+                    playChapter();
+                } else {
+                    std::cout << "Сохранение отсутствует или повреждено.\n";
+                }
+                break;
+            default:
+                return;
+        }
+    }
+}
+
+bool Game::selectHero() {
+    const int heroCount = static_cast<int>(HeroId::Count);
+    std::vector<std::string> options;
+    for (int i = 0; i < heroCount; ++i) {
+        options.emplace_back(profile(static_cast<HeroId>(i)).name);
+    }
+    options.emplace_back("Назад");
+
+    while (std::cin) {
+        const int choice = Console::choose(options);
+        if (choice == 0 || choice > heroCount) {
+            return false;
+        }
+
+        const auto id = static_cast<HeroId>(choice - 1);
+        const HeroProfile& entry = profile(id);
+        const Character hero(id);
+        std::cout << '\n' << entry.name << '\n' << entry.description
+                  << "\n\nПредыстория:\n" << entry.background << "\n\n";
+        printModifiers(hero);
+        printItem(item(entry.startingItem));
+        std::cout << '\n' << heroPortrait(id);
+
+        if (Console::choose({"Начать путешествие", "Вернуться к выбору"}) == 1) {
+            state_ = {hero, ChapterStage::Outskirts};
+            return true;
+        }
+    }
+    return false;
+}
+
+void Game::playChapter() {
+    showScene();
+    while (std::cin) {
+        std::cout << '\n';
+        const ChapterStage stage = state_.stage;
+        const bool finished = stage == ChapterStage::BladeLeft ||
+                              stage == ChapterStage::BladeTaken;
+        const int menu = Console::choose({
+            stage == ChapterStage::Outskirts ? "Отправиться на кладбище" :
+            finished ? "Посмотреть итог главы" : "Подойти к гробу",
+            "Персонаж и состояния", "Инвентарь", "Сохранить игру", "Главное меню"
+        });
+
+        switch (menu) {
+            case 1:
+                if (stage == ChapterStage::Outskirts) {
+                    state_.stage = ChapterStage::Cemetery;
+                    showScene();
+                } else if (finished) {
+                    showScene();
+                } else if (!chooseAtCemetery()) {
+                    return;
+                }
+                break;
+            case 2:
+                showHero();
+                break;
+            case 3:
+                openInventory();
+                break;
+            case 4:
+                std::cout << (save_.write(state_) ? "Игра сохранена.\n"
+                                                   : "Ошибка записи сохранения.\n");
+                break;
+            default:
+                return;
+        }
+    }
+}
+
+void Game::showScene() const {
+    switch (state_.stage) {
+        case ChapterStage::Outskirts:
+            printScene(Story::outskirts(), TextStyle::Forest);
+            printScene(Story::grotto(), TextStyle::Cold);
+            break;
+        case ChapterStage::Cemetery:
+            printScene(Story::cemetery(), TextStyle::Cold, SceneArt::Cemetery);
+            break;
+        case ChapterStage::BladeLeft:
+            std::cout << "Свистящая смерть осталась в гробу.\nКонец главы.\n";
+            break;
+        case ChapterStage::BladeTaken:
+            std::cout << "Мёртвый воин побеждён. Свистящая смерть была взята.\nКонец главы.\n";
+            break;
+    }
+}
+
+bool Game::chooseAtCemetery() {
+    using namespace std::chrono_literals;
+
+    const int choice = Dialogue::run({
+        {"Взять Свистящую смерть?", {
+            {"Взять оружие", -1},
+            {"Оставить оружие", -2},
+        }, TextStyle::Cold}
+    }, state_.hero);
+
+    if (choice == 1) {
+        Character hero = state_.hero;
+        Story::touchBlade(hero);
+        std::cout << "Состояние получено: ";
+        Console::printStyled(States::name(Effect::Curse), TextStyle::Curse);
+        std::cout << ".\n";
+        Console::pauseFor(2s);
+        Console::typeLine("Из гроба донёсся свист...");
+        Console::blinkLine("Мёртвый воин открыл глаза.");
+        const BattleResult result = fightSkeleton(hero);
+        if (result == BattleResult::Interrupted) {
+            return false;
+        }
+        if (result == BattleResult::Defeat) {
+            std::cout << '\n';
+            Console::typeLine("ПОРАЖЕНИЕ", TextStyle::Danger, 140ms);
+            std::cout << "Мёртвый воин остался у гроба.\n";
+            return false;
+        }
+
+        std::cout << '\n';
+        Console::blinkLine("ПОБЕДА", TextStyle::Victory);
+        hero.addItem(ItemId::WhistlingDeath);
+        hero.equip(ItemId::WhistlingDeath);
+        state_ = {std::move(hero), ChapterStage::BladeTaken};
+        printItem(state_.hero.weapon());
+        printWeapon(state_.hero);
+        showScene();
+    } else if (choice == 2) {
+        state_.stage = ChapterStage::BladeLeft;
+        showScene();
+    }
+    return true;
+}
+
+void Game::openInventory() {
+    Character& hero = state_.hero;
+    std::vector<std::string> options;
+    for (ItemId id : hero.inventory()) {
+        const Item& entry = item(id);
+        options.emplace_back(entry.name);
+        if (hero.weapon().id == id) {
+            options.back() += " (в руках)";
+        }
+    }
+    if (options.empty()) {
+        std::cout << "Инвентарь пуст.\n";
+        return;
+    }
+    options.push_back("Назад");
+
+    const int choice = Console::choose(options);
+    if (choice == 0 || static_cast<std::size_t>(choice) > hero.inventory().size()) {
+        return;
+    }
+
+    const ItemId id = hero.inventory()[choice - 1];
+    const Item& entry = item(id);
+    printItem(entry);
+    if (entry.isWeapon && hero.weapon().id != id) {
+        switch (Console::choose({"Взять в руки", "Выбросить", "Назад"})) {
+            case 1: hero.equip(id); break;
+            case 2: hero.discard(id); break;
+            default: break;
+        }
+    } else if (Console::choose({"Выбросить", "Назад"}) == 1) {
+        hero.discard(id);
+    }
+}
+
+void Game::showHero() const {
+    const Character& hero = state_.hero;
+    std::cout << '\n' << profile(hero.id()).name << '\n';
+    printModifiers(hero);
+    std::cout << "Здоровье: " << hero.healthBar() << '\n';
+    printWeapon(hero);
+    std::cout << "Состояния:";
+    bool any = false;
+    for (int i = 0; i < static_cast<int>(Effect::Count); ++i) {
+        const auto effect = static_cast<Effect>(i);
+        if (hero.states().has(effect)) {
+            std::cout << (any ? ", " : " ");
+            const auto style = effect == Effect::Curse ? TextStyle::Curse : TextStyle::Default;
+            Console::printStyled(States::name(effect), style);
+            any = true;
+        }
+    }
+    std::cout << (any ? ".\n" : " нет.\n");
+}
