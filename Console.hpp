@@ -7,14 +7,17 @@
 #include <string_view>
 #include <vector>
 
-enum class TextStyle { Default, Forest, Cold, Curse, Danger };
+enum class TextStyle { Default, Forest, Cold, Curse, Danger, Victory };
 
 class Console {
 public:
     static void printStyled(std::string_view text, TextStyle style);
     static void pauseFor(std::chrono::milliseconds duration);
-    static void typeLine(std::string_view text);
-    static void blinkLine(std::string_view text);
+    static void typeLine(std::string_view text, TextStyle style = TextStyle::Default,
+                         std::chrono::milliseconds interval = std::chrono::milliseconds{65});
+    static void blinkLine(std::string_view text, TextStyle style = TextStyle::Danger);
+    static void shakeLine(std::string_view text, TextStyle style);
+    static void fadeLine(const std::vector<std::string>& frames);
 
     // Ноль означает, что поток ввода закрыт.
     static int choose(const std::vector<std::string>& options) {

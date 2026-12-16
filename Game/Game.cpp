@@ -3,9 +3,11 @@
 #include "../Dialogue/Dialogue.hpp"
 #include "../Story/Story.hpp"
 #include "HeroPortrait.hpp"
+#include "SkeletonBattle.hpp"
 
 //#include <iomanip>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace {
@@ -117,8 +119,8 @@ void Game::playChapter() {
                     showScene();
                 } else if (finished) {
                     showScene();
-                } else {
-                    chooseAtCemetery();
+                } else if (!chooseAtCemetery()) {
+                    return;
                 }
                 break;
             case 2:
@@ -155,18 +157,18 @@ void Game::showScene() const {
     }
 }
 
-void Game::chooseAtCemetery() {
+bool Game::chooseAtCemetery() {
     using namespace std::chrono_literals;
 
-    Character& hero = state_.hero;
     const int choice = Dialogue::run({
         {"Взять Свистящую смерть?", {
             {"Взять оружие", -1},
             {"Оставить оружие", -2},
         }, TextStyle::Cold}
-    }, hero);
+    }, state_.hero);
 
     if (choice == 1) {
+        Character hero = state_.hero;
         Story::touchBlade(hero);
         std::cout << "Состояние получено: ";
         Console::printStyled(States::name(Effect::Curse), TextStyle::Curse);
@@ -174,18 +176,30 @@ void Game::chooseAtCemetery() {
         Console::pauseFor(2s);
         Console::typeLine("Из гроба донёсся свист...");
         Console::blinkLine("Мёртвый воин открыл глаза.");
-        std::cout << "Начинается бой.\nПобеда.\n";
-        // По путеводителю пошаговый бой в этой сцене пока заменён победой по сюжету.
+        const BattleResult result = fightSkeleton(hero);
+        if (result == BattleResult::Interrupted) {
+            return false;
+        }
+        if (result == BattleResult::Defeat) {
+            std::cout << '\n';
+            Console::typeLine("ПОРАЖЕНИЕ", TextStyle::Danger, 140ms);
+            std::cout << "Мёртвый воин остался у гроба.\n";
+            return false;
+        }
+
+        std::cout << '\n';
+        Console::blinkLine("ПОБЕДА", TextStyle::Victory);
         hero.addItem(ItemId::WhistlingDeath);
         hero.equip(ItemId::WhistlingDeath);
-        state_.stage = ChapterStage::BladeTaken;
-        printItem(hero.weapon());
-        printWeapon(hero);
+        state_ = {std::move(hero), ChapterStage::BladeTaken};
+        printItem(state_.hero.weapon());
+        printWeapon(state_.hero);
         showScene();
     } else if (choice == 2) {
         state_.stage = ChapterStage::BladeLeft;
         showScene();
     }
+    return true;
 }
 
 void Game::openInventory() {

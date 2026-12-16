@@ -46,6 +46,7 @@ public:
 
     // Returns a text health bar, for example: [████████░░] 8/10.
     std::string healthBar(std::size_t width = 10) const;
+    static std::string formatHealthBar(int hp, int maxHp, std::size_t width = 10);
 
     States& states();
     const States& states() const;
