@@ -50,7 +50,7 @@ bool SaveFile::read(GameState& state) const {
 
     if (!(in >> signature >> version) || signature != "VERMIS_SAVE" || version != 1 ||
         !(in >> stage >> heroId >> hp >> equipped >> cursed >> whistleUsed >> count) ||
-        stage < 0 || stage > static_cast<int>(ChapterStage::BladeTaken) ||
+        stage < 0 || stage > static_cast<int>(ChapterStage::GrandTomb) ||
         heroId < 0 || heroId >= static_cast<int>(HeroId::Count) ||
         equipped < 0 || equipped >= static_cast<int>(ItemId::Count) ||
         count < 0 || count > 2) {
@@ -58,7 +58,8 @@ bool SaveFile::read(GameState& state) const {
     }
 
     const auto chapter = static_cast<ChapterStage>(stage);
-    const bool bladeTaken = chapter == ChapterStage::BladeTaken;
+    const bool bladeTaken = chapter == ChapterStage::BladeTaken ||
+                            (chapter == ChapterStage::GrandTomb && cursed);
     const auto id = static_cast<HeroId>(heroId);
     Character hero(id);
     if (hp < 1 || hp > hero.maxHp() || cursed != bladeTaken ||

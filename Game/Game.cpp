@@ -106,11 +106,12 @@ void Game::playChapter() {
     while (std::cin) {
         std::cout << '\n';
         const ChapterStage stage = state_.stage;
-        const bool finished = stage == ChapterStage::BladeLeft ||
-                              stage == ChapterStage::BladeTaken;
+        const bool resolvedCoffin = stage == ChapterStage::BladeLeft ||
+                                    stage == ChapterStage::BladeTaken;
         const int menu = Console::choose({
             stage == ChapterStage::Outskirts ? "Отправиться на кладбище" :
-            finished ? "Посмотреть итог главы" : "Подойти к гробу",
+            resolvedCoffin ? "Подняться к величественному могильнику" :
+            stage == ChapterStage::GrandTomb ? "Осмотреть могильник" : "Подойти к гробу",
             "Персонаж и состояния", "Инвентарь", "Сохранить игру", "Главное меню"
         });
 
@@ -119,7 +120,10 @@ void Game::playChapter() {
                 if (stage == ChapterStage::Outskirts) {
                     state_.stage = ChapterStage::Cemetery;
                     showScene();
-                } else if (finished) {
+                } else if (resolvedCoffin) {
+                    state_.stage = ChapterStage::GrandTomb;
+                    showScene();
+                } else if (stage == ChapterStage::GrandTomb) {
                     showScene();
                 } else if (!chooseAtCemetery()) {
                     return;
@@ -152,10 +156,13 @@ void Game::showScene() const {
             std::cout << '\n' << SceneArt::Skeleton;
             break;
         case ChapterStage::BladeLeft:
-            std::cout << "Свистящая смерть осталась в гробу.\nКонец главы.\n";
+            std::cout << "Свистящая смерть осталась в гробу.\n";
             break;
         case ChapterStage::BladeTaken:
-            std::cout << "Мёртвый воин побеждён. Свистящая смерть была взята.\nКонец главы.\n";
+            std::cout << "Мёртвый воин побеждён. Свистящая смерть была взята.\n";
+            break;
+        case ChapterStage::GrandTomb:
+            printScene(Story::grandTomb(), TextStyle::Cold);
             break;
     }
 }

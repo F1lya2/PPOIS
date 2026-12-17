@@ -23,11 +23,22 @@ const Scene Cemetery{
 
 Так покоится он в своем гробу, последний хранитель клинка. Одинокий и непобежденный, он, возможно, лишь ожидает того, кто дерзнет пробудить его.)guide"
 };
+
+const Scene GrandTomb{
+    "Величественный могильник",
+    R"guide(По обеим сторонам лестницы, ведущей на верхний уровень кладбища, возвышаются две статуи, облачённые в одеяния.
+
+Поднимаясь на вершину, вы ощущаете, как вас обдаёт порывом холодного ветра, который, словно призрак, проносится меж ветвей деревьев.
+
+И вот, достигнув вершины, вы созерцаете величественную панораму, открывающуюся перед вами, и невольно ощущаете чьё-то присутствие рядом.)guide"
+};
 }
 
 const Scene& Story::outskirts() { return Outskirts; }
 const Scene& Story::grotto() { return Grotto; }
 const Scene& Story::cemetery() { return Cemetery; }
+
+const Scene& Story::grandTomb() { return GrandTomb; }
 
 void Story::touchBlade(Character& hero) {
     hero.states().add(Effect::Curse);
