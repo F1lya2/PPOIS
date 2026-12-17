@@ -7,7 +7,7 @@
 #include <string_view>
 #include <vector>
 
-enum class TextStyle { Default, Forest, Cold, Curse, Danger, Victory };
+enum class TextStyle { Default, Forest, Cold, Curse, Danger, Victory, Knight };
 
 class Console {
 public:

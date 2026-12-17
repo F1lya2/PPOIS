@@ -248,7 +248,7 @@ void Game::talkToKnight() {
     const auto& lines = Story::knightLines();
     for (std::size_t i = 0; i < lines.size(); ++i) {
         std::cout << '\n';
-        Console::typeLine(lines[i], TextStyle::Default, 18ms);
+        Console::typeLine(lines[i], TextStyle::Knight, 18ms);
         if (i + 1 == lines.size()) {
             if (state_.knightSearched) {
                 std::cout << "Ты уже обыскал рыцаря.\n";
