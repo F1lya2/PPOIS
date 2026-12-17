@@ -11,6 +11,7 @@ private:
     void playChapter();
     void showScene() const;
     bool chooseAtCemetery();
+    void talkToKnight();
     void openInventory();
     void showHero() const;
 

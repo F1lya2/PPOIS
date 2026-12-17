@@ -108,14 +108,17 @@ void Game::playChapter() {
         const ChapterStage stage = state_.stage;
         const bool resolvedCoffin = stage == ChapterStage::BladeLeft ||
                                     stage == ChapterStage::BladeTaken;
-        const int menu = Console::choose({
+        std::vector<std::string> options{
             stage == ChapterStage::Outskirts ? "Отправиться на кладбище" :
             resolvedCoffin ? "Подняться к величественному могильнику" :
             stage == ChapterStage::GrandTomb ? "Осмотреть могильник" : "Подойти к гробу",
             "Персонаж и состояния", "Инвентарь", "Сохранить игру", "Главное меню"
-        });
+        };
+        if (stage == ChapterStage::GrandTomb) {
+            options.emplace_back("Подойти к рыцарю");
+        }
 
-        switch (menu) {
+        switch (Console::choose(options)) {
             case 1:
                 if (stage == ChapterStage::Outskirts) {
                     state_.stage = ChapterStage::Cemetery;
@@ -138,6 +141,9 @@ void Game::playChapter() {
             case 4:
                 std::cout << (save_.write(state_) ? "Игра сохранена.\n"
                                                    : "Ошибка записи сохранения.\n");
+                break;
+            case 6:
+                talkToKnight();
                 break;
             default:
                 return;
@@ -211,6 +217,24 @@ bool Game::chooseAtCemetery() {
         showScene();
     }
     return true;
+}
+
+void Game::talkToKnight() {
+    using namespace std::chrono_literals;
+
+    printScene(Story::lonelyKnight(), TextStyle::Cold);
+    const auto& lines = Story::knightLines();
+    for (std::size_t i = 0; i < lines.size(); ++i) {
+        std::cout << '\n';
+        Console::typeLine(lines[i], TextStyle::Default, 18ms);
+        if (i + 1 == lines.size()) {
+            Console::choose({"Закончить диалог"});
+            return;
+        }
+        if (Console::choose({"...", "Закончить диалог"}) != 1) {
+            return;
+        }
+    }
 }
 
 void Game::openInventory() {
