@@ -228,7 +228,15 @@ void Game::talkToKnight() {
         std::cout << '\n';
         Console::typeLine(lines[i], TextStyle::Default, 18ms);
         if (i + 1 == lines.size()) {
-            Console::choose({"Закончить диалог"});
+            if (state_.knightSearched) {
+                std::cout << "Ты уже обыскал рыцаря.\n";
+                Console::choose({"Закончить диалог"});
+            } else if (Console::choose({"Закончить диалог", "Обыскать"}) == 2) {
+                state_.hero.addItem(ItemId::SeveredFinger);
+                state_.knightSearched = true;
+                std::cout << "В инвентарь добавлен предмет.\n";
+                printItem(item(ItemId::SeveredFinger));
+            }
             return;
         }
         if (Console::choose({"...", "Закончить диалог"}) != 1) {

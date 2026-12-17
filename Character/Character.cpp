@@ -9,16 +9,22 @@ const char* statName(Stat stat) {
     return Names.at(static_cast<std::size_t>(stat));
 }
 
-Character::Character(HeroId id) : id_(id), hp_(maxHp()) {
+Character::Character(HeroId id) : id_(id) {
     const ItemId startingItem = profile(id_).startingItem;
     addItem(startingItem);
     equip(startingItem);
+    hp_ = maxHp();
 }
 
 HeroId Character::id() const { return id_; }
 
 int Character::stat(Stat stat) const {
-    return profile(id_).modifiers.at(static_cast<std::size_t>(stat));
+    const auto index = static_cast<std::size_t>(stat);
+    int value = profile(id_).modifiers.at(index);
+    for (ItemId id : inventory_) {
+        value += item(id).statModifiers.at(index);
+    }
+    return value;
 }
 
 int Character::hp() const { return hp_; }

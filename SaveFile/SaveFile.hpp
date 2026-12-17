@@ -9,6 +9,7 @@ enum class ChapterStage { Outskirts, Cemetery, BladeLeft, BladeTaken, GrandTomb 
 struct GameState {
     Character hero{HeroId::WanderingAngel};
     ChapterStage stage = ChapterStage::Outskirts;
+    bool knightSearched = false;
 };
 
 class SaveFile {
