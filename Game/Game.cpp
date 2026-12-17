@@ -111,7 +111,8 @@ void Game::playChapter() {
         std::vector<std::string> options{
             stage == ChapterStage::Outskirts ? "Отправиться на кладбище" :
             resolvedCoffin ? "Подняться к величественному могильнику" :
-            stage == ChapterStage::GrandTomb ? "Осмотреть могильник" : "Подойти к гробу",
+            stage == ChapterStage::GrandTomb ? "Пойти ко входу в усыпальницу" :
+            stage == ChapterStage::CryptEntrance ? "Осмотреть вход" : "Подойти к гробу",
             "Персонаж и состояния", "Инвентарь", "Сохранить игру", "Главное меню"
         };
         if (stage == ChapterStage::GrandTomb) {
@@ -127,6 +128,9 @@ void Game::playChapter() {
                     state_.stage = ChapterStage::GrandTomb;
                     showScene();
                 } else if (stage == ChapterStage::GrandTomb) {
+                    state_.stage = ChapterStage::CryptEntrance;
+                    showScene();
+                } else if (stage == ChapterStage::CryptEntrance) {
                     showScene();
                 } else if (!chooseAtCemetery()) {
                     return;
@@ -169,6 +173,10 @@ void Game::showScene() const {
             break;
         case ChapterStage::GrandTomb:
             printScene(Story::grandTomb(), TextStyle::Cold);
+            break;
+        case ChapterStage::CryptEntrance:
+            printScene(Story::cryptEntrance(), TextStyle::Cold);
+            std::cout << "\nКонец первой главы.\n";
             break;
     }
 }

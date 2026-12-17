@@ -53,7 +53,7 @@ bool SaveFile::read(GameState& state) const {
         (version != 1 && version != 2) ||
         !(in >> stage >> heroId >> hp >> equipped >> cursed >> whistleUsed) ||
         (version == 2 && !(in >> knightSearched)) || !(in >> count) ||
-        stage < 0 || stage > static_cast<int>(ChapterStage::GrandTomb) ||
+        stage < 0 || stage > static_cast<int>(ChapterStage::CryptEntrance) ||
         heroId < 0 || heroId >= static_cast<int>(HeroId::Count) ||
         equipped < 0 || equipped >= static_cast<int>(ItemId::Count) ||
         count < 0 || count > (knightSearched ? 3 : 2)) {
@@ -61,12 +61,13 @@ bool SaveFile::read(GameState& state) const {
     }
 
     const auto chapter = static_cast<ChapterStage>(stage);
+    const bool passedCoffin = chapter >= ChapterStage::GrandTomb;
     const bool bladeTaken = chapter == ChapterStage::BladeTaken ||
-                            (chapter == ChapterStage::GrandTomb && cursed);
+                            (passedCoffin && cursed);
     const auto id = static_cast<HeroId>(heroId);
     Character hero(id);
     if (hp < 1 || hp > hero.maxHp() || cursed != bladeTaken ||
-        (whistleUsed && !bladeTaken) || (knightSearched && chapter != ChapterStage::GrandTomb)) {
+        (whistleUsed && !bladeTaken) || (knightSearched && !passedCoffin)) {
         return false;
     }
 

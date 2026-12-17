@@ -4,7 +4,7 @@
 
 #include <string>
 
-enum class ChapterStage { Outskirts, Cemetery, BladeLeft, BladeTaken, GrandTomb };
+enum class ChapterStage { Outskirts, Cemetery, BladeLeft, BladeTaken, GrandTomb, CryptEntrance };
 
 struct GameState {
     Character hero{HeroId::WanderingAngel};

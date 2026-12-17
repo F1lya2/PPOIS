@@ -43,6 +43,13 @@ const Scene LonelyKnight{
 
 Снаряжение: Шлем раскаяния, Отрубленный палец, Булава.)guide"
 };
+
+const Scene CryptEntrance{
+    "Вход, ведущий в усыпальницу",
+    R"guide(За величественным некрополем находится плато, украшенное шестью гробницами. В одной из этих гробниц скрыт секретный проход, ведущий в полуразрушенные катакомбы.
+
+Передвижение по этому маршруту опасно, и требуется хорошее снаряжение, чтобы уклоняться от грозных противников или противостоять им. Большинство существ, населяющих эти катакомбы, относятся к нежити.)guide"
+};
 }
 
 const Scene& Story::outskirts() { return Outskirts; }
@@ -62,6 +69,8 @@ const std::array<std::string_view, 4>& Story::knightLines() {
     }};
     return lines;
 }
+
+const Scene& Story::cryptEntrance() { return CryptEntrance; }
 
 void Story::touchBlade(Character& hero) {
     hero.states().add(Effect::Curse);
