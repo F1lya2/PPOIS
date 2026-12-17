@@ -112,7 +112,7 @@ void Game::playChapter() {
             stage == ChapterStage::Outskirts ? "Отправиться на кладбище" :
             resolvedCoffin ? "Подняться к величественному могильнику" :
             stage == ChapterStage::GrandTomb ? "Пойти ко входу в усыпальницу" :
-            stage == ChapterStage::CryptEntrance ? "Осмотреть вход" : "Подойти к гробу",
+            stage == ChapterStage::CryptEntrance ? "Посмотреть итог главы" : "Подойти к гробу",
             "Персонаж и состояния", "Инвентарь", "Сохранить игру", "Главное меню"
         };
         if (stage == ChapterStage::GrandTomb) {
@@ -131,7 +131,7 @@ void Game::playChapter() {
                     state_.stage = ChapterStage::CryptEntrance;
                     showScene();
                 } else if (stage == ChapterStage::CryptEntrance) {
-                    showScene();
+                    showChapterSummary();
                 } else if (!chooseAtCemetery()) {
                     return;
                 }
@@ -178,6 +178,20 @@ void Game::showScene() const {
             printScene(Story::cryptEntrance(), TextStyle::Cold);
             std::cout << "\nКонец первой главы.\n";
             break;
+    }
+}
+
+void Game::showChapterSummary() const {
+    const Character& hero = state_.hero;
+    std::cout << "\n== Итог первой главы ==\n"
+              << "Герой дошёл до входа в усыпальницу.\n"
+              << (hero.states().has(Effect::Curse)
+                      ? "Мёртвый воин побеждён. Свистящая смерть была взята.\n"
+                      : "Свистящая смерть осталась в гробу.\n");
+    if (state_.knightSearched) {
+        std::cout << (hero.hasItem(ItemId::SeveredFinger)
+                          ? "Отрубленный палец рыцаря в инвентаре.\n"
+                          : "Рыцарь был обыскан. Герой выбросил отрубленный палец.\n");
     }
 }
 
