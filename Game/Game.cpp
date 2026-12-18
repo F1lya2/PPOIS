@@ -16,7 +16,8 @@ namespace {
 void printScene(const Scene& scene, TextStyle style, std::string_view illustration = {}) {
     std::cout << "\n== ";
     Console::printStyled(scene.title, style);
-    std::cout << " ==\n" << illustration << scene.description << '\n';
+    std::cout << " ==\n" << illustration;
+    Console::typeDescription(scene.description);
 }
 
 void printItem(const Item& entry) {
@@ -87,8 +88,11 @@ bool Game::selectHero() {
         const auto id = static_cast<HeroId>(choice - 1);
         const HeroProfile& entry = profile(id);
         const Character hero(id);
-        std::cout << '\n' << entry.name << '\n' << entry.description
-                  << "\n\nПредыстория:\n" << entry.background << "\n\n";
+        std::cout << '\n' << entry.name << '\n';
+        Console::typeDescription(entry.description);
+        std::cout << "\nПредыстория:\n";
+        Console::typeDescription(entry.background);
+        std::cout << '\n';
         printModifiers(hero);
         printItem(item(entry.startingItem));
         std::cout << '\n' << heroPortrait(id);
