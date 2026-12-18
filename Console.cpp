@@ -27,6 +27,7 @@ std::string_view color(TextStyle style) {
         case TextStyle::Curse: return "\x1b[95m";
         case TextStyle::Danger: return "\x1b[91m";
         case TextStyle::Victory: return "\x1b[92m";
+        case TextStyle::Knight: return "\x1b[33m";
         case TextStyle::Default: return {};
     }
     return {};
