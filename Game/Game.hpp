@@ -10,7 +10,9 @@ private:
     bool selectHero();
     void playChapter();
     void showScene() const;
-    void chooseAtCemetery();
+    void showChapterSummary() const;
+    bool chooseAtCemetery();
+    void talkToKnight();
     void openInventory();
     void showHero() const;
 

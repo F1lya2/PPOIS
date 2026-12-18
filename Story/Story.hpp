@@ -2,6 +2,9 @@
 
 #include "../Character/Character.hpp"
 
+#include <array>
+#include <string_view>
+
 struct Scene {
     const char* title;
     const char* description;
@@ -12,5 +15,9 @@ public:
     static const Scene& outskirts();
     static const Scene& grotto();
     static const Scene& cemetery();
+    static const Scene& cryptEntrance();
+    static const Scene& lonelyKnight();
+    static const std::array<std::string_view, 4>& knightLines();
+    static const Scene& grandTomb();
     static void touchBlade(Character& hero);
 };

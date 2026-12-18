@@ -3,16 +3,20 @@
 #include "../Dialogue/Dialogue.hpp"
 #include "../Story/Story.hpp"
 #include "HeroPortrait.hpp"
+#include "SceneArt.hpp"
+#include "SkeletonBattle.hpp"
 
 //#include <iomanip>
 #include <string>
+#include <utility>
+#include <string_view>
 #include <vector>
 
 namespace {
-void printScene(const Scene& scene, TextStyle style) {
+void printScene(const Scene& scene, TextStyle style, std::string_view illustration = {}) {
     std::cout << "\n== ";
     Console::printStyled(scene.title, style);
-    std::cout << " ==\n" << scene.description << '\n';
+    std::cout << " ==\n" << illustration << scene.description << '\n';
 }
 
 void printItem(const Item& entry) {
@@ -102,23 +106,34 @@ void Game::playChapter() {
     while (std::cin) {
         std::cout << '\n';
         const ChapterStage stage = state_.stage;
-        const bool finished = stage == ChapterStage::BladeLeft ||
-                              stage == ChapterStage::BladeTaken;
-        const int menu = Console::choose({
+        const bool resolvedCoffin = stage == ChapterStage::BladeLeft ||
+                                    stage == ChapterStage::BladeTaken;
+        std::vector<std::string> options{
             stage == ChapterStage::Outskirts ? "Отправиться на кладбище" :
-            finished ? "Посмотреть итог главы" : "Подойти к гробу",
+            resolvedCoffin ? "Подняться к величественному могильнику" :
+            stage == ChapterStage::GrandTomb ? "Пойти ко входу в усыпальницу" :
+            stage == ChapterStage::CryptEntrance ? "Посмотреть итог главы" : "Подойти к гробу",
             "Персонаж и состояния", "Инвентарь", "Сохранить игру", "Главное меню"
-        });
+        };
+        if (stage == ChapterStage::GrandTomb) {
+            options.emplace_back("Подойти к рыцарю");
+        }
 
-        switch (menu) {
+        switch (Console::choose(options)) {
             case 1:
                 if (stage == ChapterStage::Outskirts) {
                     state_.stage = ChapterStage::Cemetery;
                     showScene();
-                } else if (finished) {
+                } else if (resolvedCoffin) {
+                    state_.stage = ChapterStage::GrandTomb;
                     showScene();
-                } else {
-                    chooseAtCemetery();
+                } else if (stage == ChapterStage::GrandTomb) {
+                    state_.stage = ChapterStage::CryptEntrance;
+                    showScene();
+                } else if (stage == ChapterStage::CryptEntrance) {
+                    showChapterSummary();
+                } else if (!chooseAtCemetery()) {
+                    return;
                 }
                 break;
             case 2:
@@ -130,6 +145,9 @@ void Game::playChapter() {
             case 4:
                 std::cout << (save_.write(state_) ? "Игра сохранена.\n"
                                                    : "Ошибка записи сохранения.\n");
+                break;
+            case 6:
+                talkToKnight();
                 break;
             default:
                 return;
@@ -144,29 +162,52 @@ void Game::showScene() const {
             printScene(Story::grotto(), TextStyle::Cold);
             break;
         case ChapterStage::Cemetery:
-            printScene(Story::cemetery(), TextStyle::Cold);
+            printScene(Story::cemetery(), TextStyle::Cold, SceneArt::Cemetery);
+            std::cout << '\n' << SceneArt::Skeleton;
             break;
         case ChapterStage::BladeLeft:
-            std::cout << "Свистящая смерть осталась в гробу.\nКонец главы.\n";
+            std::cout << "Свистящая смерть осталась в гробу.\n";
             break;
         case ChapterStage::BladeTaken:
-            std::cout << "Мёртвый воин побеждён. Свистящая смерть была взята.\nКонец главы.\n";
+            std::cout << "Мёртвый воин побеждён. Свистящая смерть была взята.\n";
+            break;
+        case ChapterStage::GrandTomb:
+            printScene(Story::grandTomb(), TextStyle::Cold);
+            break;
+        case ChapterStage::CryptEntrance:
+            printScene(Story::cryptEntrance(), TextStyle::Cold);
+            std::cout << "\nКонец первой главы.\n";
             break;
     }
 }
 
-void Game::chooseAtCemetery() {
+void Game::showChapterSummary() const {
+    const Character& hero = state_.hero;
+    std::cout << "\n== Итог первой главы ==\n"
+              << "Герой дошёл до входа в усыпальницу.\n"
+              << (hero.states().has(Effect::Curse)
+                      ? "Мёртвый воин побеждён. Свистящая смерть была взята.\n"
+                      : "Свистящая смерть осталась в гробу.\n");
+    if (state_.knightSearched) {
+        std::cout << (hero.hasItem(ItemId::SeveredFinger)
+                          ? "Отрубленный палец рыцаря в инвентаре.\n"
+                          : "Рыцарь был обыскан. Герой выбросил отрубленный палец.\n");
+    }
+}
+
+bool Game::chooseAtCemetery() {
     using namespace std::chrono_literals;
 
-    Character& hero = state_.hero;
+    std::cout << '\n' << HeroPortraitView{SceneArt::WhistlingDeath};
     const int choice = Dialogue::run({
         {"Взять Свистящую смерть?", {
             {"Взять оружие", -1},
             {"Оставить оружие", -2},
         }, TextStyle::Cold}
-    }, hero);
+    }, state_.hero);
 
     if (choice == 1) {
+        Character hero = state_.hero;
         Story::touchBlade(hero);
         std::cout << "Состояние получено: ";
         Console::printStyled(States::name(Effect::Curse), TextStyle::Curse);
@@ -174,17 +215,55 @@ void Game::chooseAtCemetery() {
         Console::pauseFor(2s);
         Console::typeLine("Из гроба донёсся свист...");
         Console::blinkLine("Мёртвый воин открыл глаза.");
-        std::cout << "Начинается бой.\nПобеда.\n";
-        // По путеводителю пошаговый бой в этой сцене пока заменён победой по сюжету.
+        const BattleResult result = fightSkeleton(hero);
+        if (result == BattleResult::Interrupted) {
+            return false;
+        }
+        if (result == BattleResult::Defeat) {
+            std::cout << '\n';
+            Console::typeLine("ПОРАЖЕНИЕ", TextStyle::Danger, 140ms);
+            std::cout << "Мёртвый воин остался у гроба.\n";
+            return false;
+        }
+
+        std::cout << '\n';
+        Console::blinkLine("ПОБЕДА", TextStyle::Victory);
         hero.addItem(ItemId::WhistlingDeath);
         hero.equip(ItemId::WhistlingDeath);
-        state_.stage = ChapterStage::BladeTaken;
-        printItem(hero.weapon());
-        printWeapon(hero);
+        state_ = {std::move(hero), ChapterStage::BladeTaken};
+        printItem(state_.hero.weapon());
+        printWeapon(state_.hero);
         showScene();
     } else if (choice == 2) {
         state_.stage = ChapterStage::BladeLeft;
         showScene();
+    }
+    return true;
+}
+
+void Game::talkToKnight() {
+    using namespace std::chrono_literals;
+
+    printScene(Story::lonelyKnight(), TextStyle::Cold);
+    const auto& lines = Story::knightLines();
+    for (std::size_t i = 0; i < lines.size(); ++i) {
+        std::cout << '\n';
+        Console::typeLine(lines[i], TextStyle::Knight, 18ms);
+        if (i + 1 == lines.size()) {
+            if (state_.knightSearched) {
+                std::cout << "Ты уже обыскал рыцаря.\n";
+                Console::choose({"Закончить диалог"});
+            } else if (Console::choose({"Закончить диалог", "Обыскать"}) == 2) {
+                state_.hero.addItem(ItemId::SeveredFinger);
+                state_.knightSearched = true;
+                std::cout << "В инвентарь добавлен предмет.\n";
+                printItem(item(ItemId::SeveredFinger));
+            }
+            return;
+        }
+        if (Console::choose({"...", "Закончить диалог"}) != 1) {
+            return;
+        }
     }
 }
 
