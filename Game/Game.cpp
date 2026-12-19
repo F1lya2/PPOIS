@@ -245,6 +245,7 @@ void Game::talkToKnight() {
     using namespace std::chrono_literals;
 
     printScene(Story::lonelyKnight(), TextStyle::Cold);
+    std::cout << '\n' << HeroPortraitView{SceneArt::LonelyKnight};
     const auto& lines = Story::knightLines();
     for (std::size_t i = 0; i < lines.size(); ++i) {
         std::cout << '\n';
