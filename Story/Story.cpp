@@ -73,6 +73,17 @@ const Scene OctagonalOssuary{
     "Восьмиугольный оссуарий",
     R"guide(Оссуарий с черепом расположен в восьмиугольной комнате в конце коридора, который охраняют зловещие кости.)guide"
 };
+
+const Scene BonebreakerHall{
+    "Согнутый клинок — Костелом",
+    R"guide(В самом дальнем конце зала находится открытый саркофаг, перед которым возвышаются семь каменных изваяний. Те, кто столкнулся с этим жутким зрелищем, могут задуматься, как кости могли принимать такие необычные формы.
+
+Мифы, окружающие эту загадочную реликвию, рассказывают о воинах, которые владели оружием, сделанным из кости, и в конечном итоге сливались с ним, становясь единым целым со своим оружием.
+
+Подобные предметы существуют в мире всего в двух экземплярах.
+
+Берегись статуй! Если вы решитесь на взаимодействие с ними, они могут пробудиться к жизни и предпринять попытку атаковать вас. Оправдывает ли награда столь высокий риск?)guide"
+};
 }
 
 const Scene& Story::outskirts() { return Outskirts; }
@@ -99,6 +110,8 @@ const Scene& Story::paupersCatacombs() { return PaupersCatacombs; }
 const Scene& Story::motherMonument() { return MotherMonument; }
 
 const Scene& Story::octagonalOssuary() { return OctagonalOssuary; }
+
+const Scene& Story::bonebreakerHall() { return BonebreakerHall; }
 
 void Story::touchBlade(Character& hero) {
     hero.states().add(Effect::Curse);

@@ -13,6 +13,9 @@ std::vector<Game::CatacombChoice> Game::catacombChoices() const {
             if (!state_.catacombs.skullPlaced && state_.hero.hasItem(ItemId::StoneSkullHalf)) {
                 options.emplace_back("Установить половину черепа", Action::PlaceSkull);
             }
+            if (state_.catacombs.skullPlaced) {
+                options.emplace_back("Войти в потайной ход", Action::ToTreasure);
+            }
             if (!state_.catacombs.blessed && state_.hero.hp() < state_.hero.maxHp()) {
                 options.emplace_back("Помолиться и восстановить здоровье", Action::Pray);
             }
@@ -25,6 +28,8 @@ std::vector<Game::CatacombChoice> Game::catacombChoices() const {
             }
             return options;
         }
+        case ChapterStage::BonebreakerHall:
+            return {{"Вернуться к памятнику", Action::ToMonument}};
         default:
             return {};
     }
@@ -35,6 +40,7 @@ bool Game::performCatacombAction(CatacombAction action) {
         case CatacombAction::ToHub: state_.stage = ChapterStage::PaupersCatacombs; break;
         case CatacombAction::ToMonument: state_.stage = ChapterStage::MotherMonument; break;
         case CatacombAction::ToOssuary: state_.stage = ChapterStage::OctagonalOssuary; break;
+        case CatacombAction::ToTreasure: state_.stage = ChapterStage::BonebreakerHall; break;
         case CatacombAction::TakeSkull:
             if (state_.hero.addItem(ItemId::StoneSkullHalf)) {
                 state_.catacombs.ossuaryCleared = true;

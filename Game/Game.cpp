@@ -213,6 +213,9 @@ void Game::showScene() const {
         case ChapterStage::OctagonalOssuary:
             printScene(Story::octagonalOssuary(), TextStyle::Cold);
             break;
+        case ChapterStage::BonebreakerHall:
+            printScene(Story::bonebreakerHall(), TextStyle::Cold);
+            break;
     }
 }
 

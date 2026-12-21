@@ -5,7 +5,7 @@
 #include <string>
 
 enum class ChapterStage { Outskirts, Cemetery, BladeLeft, BladeTaken, GrandTomb, CryptEntrance, PaupersCatacombs,
-                          MotherMonument, OctagonalOssuary };
+                          MotherMonument, OctagonalOssuary, BonebreakerHall };
 
 struct CatacombProgress {
     bool ossuaryCleared = false;
