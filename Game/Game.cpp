@@ -116,11 +116,14 @@ void Game::playChapter() {
             stage == ChapterStage::Outskirts ? "Отправиться на кладбище" :
             resolvedCoffin ? "Подняться к величественному могильнику" :
             stage == ChapterStage::GrandTomb ? "Пойти ко входу в усыпальницу" :
-            stage == ChapterStage::CryptEntrance ? "Посмотреть итог главы" : "Подойти к гробу",
+            stage == ChapterStage::CryptEntrance ? "Посмотреть итог главы" :
+            stage == ChapterStage::PaupersCatacombs ? "Осмотреть катакомбы" : "Подойти к гробу",
             "Персонаж и состояния", "Инвентарь", "Сохранить игру", "Главное меню"
         };
         if (stage == ChapterStage::GrandTomb) {
             options.emplace_back("Подойти к рыцарю");
+        } else if (stage == ChapterStage::CryptEntrance) {
+            options.emplace_back("Спуститься в Катакомбы бедняков");
         }
 
         switch (Console::choose(options)) {
@@ -136,6 +139,8 @@ void Game::playChapter() {
                     showScene();
                 } else if (stage == ChapterStage::CryptEntrance) {
                     showChapterSummary();
+                } else if (stage == ChapterStage::PaupersCatacombs) {
+                    showScene();
                 } else if (!chooseAtCemetery()) {
                     return;
                 }
@@ -151,7 +156,12 @@ void Game::playChapter() {
                                                    : "Ошибка записи сохранения.\n");
                 break;
             case 6:
-                talkToKnight();
+                if (stage == ChapterStage::GrandTomb) {
+                    talkToKnight();
+                } else if (stage == ChapterStage::CryptEntrance) {
+                    state_.stage = ChapterStage::PaupersCatacombs;
+                    showScene();
+                }
                 break;
             default:
                 return;
@@ -181,6 +191,9 @@ void Game::showScene() const {
         case ChapterStage::CryptEntrance:
             printScene(Story::cryptEntrance(), TextStyle::Cold);
             std::cout << "\nКонец первой главы.\n";
+            break;
+        case ChapterStage::PaupersCatacombs:
+            printScene(Story::paupersCatacombs(), TextStyle::Cold);
             break;
     }
 }

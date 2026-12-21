@@ -16,6 +16,7 @@ public:
     static const Scene& grotto();
     static const Scene& cemetery();
     static const Scene& cryptEntrance();
+    static const Scene& paupersCatacombs();
     static const Scene& lonelyKnight();
     static const std::array<std::string_view, 4>& knightLines();
     static const Scene& grandTomb();

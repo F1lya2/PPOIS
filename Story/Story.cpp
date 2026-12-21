@@ -50,6 +50,13 @@ const Scene CryptEntrance{
 
 Передвижение по этому маршруту опасно, и требуется хорошее снаряжение, чтобы уклоняться от грозных противников или противостоять им. Большинство существ, населяющих эти катакомбы, относятся к нежити.)guide"
 };
+
+const Scene PaupersCatacombs{
+    "Катакомбы бедняков",
+    R"guide(Катакомбы представляют собой пристанище для тех, чьё имя кануло в Лету. Здесь покоятся забытые герои, обесчещенные аристократы и скромные землепашцы.
+
+Стены этих мрачных коридоров, напоминающих бездну, сплошь увешаны костями, а в воздухе витает тлетворный дух тления. В тёмных проходах постоянно капает вода, создавая атмосферу безысходности и отчаяния.)guide"
+};
 }
 
 const Scene& Story::outskirts() { return Outskirts; }
@@ -71,6 +78,7 @@ const std::array<std::string_view, 4>& Story::knightLines() {
 }
 
 const Scene& Story::cryptEntrance() { return CryptEntrance; }
+const Scene& Story::paupersCatacombs() { return PaupersCatacombs; }
 
 void Story::touchBlade(Character& hero) {
     hero.states().add(Effect::Curse);

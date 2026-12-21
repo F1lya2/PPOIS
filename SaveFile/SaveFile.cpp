@@ -53,7 +53,7 @@ bool SaveFile::read(GameState& state) const {
         (version != 1 && version != 2) ||
         !(in >> stage >> heroId >> hp >> equipped >> cursed >> whistleUsed) ||
         (version == 2 && !(in >> knightSearched)) || !(in >> count) ||
-        stage < 0 || stage > static_cast<int>(ChapterStage::CryptEntrance) ||
+        stage < 0 || stage > static_cast<int>(ChapterStage::PaupersCatacombs) ||
         heroId < 0 || heroId >= static_cast<int>(HeroId::Count) ||
         equipped < 0 || equipped >= static_cast<int>(ItemId::Count) ||
         count < 0 || count > (knightSearched ? 3 : 2)) {
