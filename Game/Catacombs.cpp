@@ -11,7 +11,8 @@ std::vector<Game::CatacombChoice> Game::catacombChoices() const {
     switch (state_.stage) {
         case ChapterStage::PaupersCatacombs:
             return {{"Подойти к памятнику матери", Action::ToMonument},
-                    {"Пойти в восьмиугольный оссуарий", Action::ToOssuary}};
+                    {"Пойти в восьмиугольный оссуарий", Action::ToOssuary},
+                    {"Идти в дальний туннель", Action::ToTunnel}};
         case ChapterStage::MotherMonument: {
             std::vector<CatacombChoice> options{{"Вернуться на перекрёсток", Action::ToHub}};
             if (!state_.catacombs.skullPlaced && state_.hero.hasItem(ItemId::StoneSkullHalf)) {
@@ -39,6 +40,8 @@ std::vector<Game::CatacombChoice> Game::catacombChoices() const {
             }
             return options;
         }
+        case ChapterStage::FarTunnel:
+            return {{"Вернуться на перекрёсток", Action::ToHub}};
         default:
             return {};
     }
@@ -49,6 +52,7 @@ bool Game::performCatacombAction(CatacombAction action) {
         case CatacombAction::ToHub: state_.stage = ChapterStage::PaupersCatacombs; break;
         case CatacombAction::ToMonument: state_.stage = ChapterStage::MotherMonument; break;
         case CatacombAction::ToOssuary: state_.stage = ChapterStage::OctagonalOssuary; break;
+        case CatacombAction::ToTunnel: state_.stage = ChapterStage::FarTunnel; break;
         case CatacombAction::ToTreasure: state_.stage = ChapterStage::BonebreakerHall; break;
         case CatacombAction::TakeSkull: {
             if (!state_.catacombs.ossuaryCleared) {

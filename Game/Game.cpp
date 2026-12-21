@@ -216,6 +216,9 @@ void Game::showScene() const {
         case ChapterStage::BonebreakerHall:
             printScene(Story::bonebreakerHall(), TextStyle::Cold);
             break;
+        case ChapterStage::FarTunnel:
+            printScene(Story::farTunnel(), TextStyle::Cold);
+            break;
     }
 }
 

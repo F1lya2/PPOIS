@@ -21,7 +21,7 @@ private:
     void openInventory();
     void showHero() const;
 
-    enum class CatacombAction { ToHub, ToMonument, ToOssuary, TakeSkull, PlaceSkull, Pray, ToTreasure, TakeBonebreaker };
+    enum class CatacombAction { ToHub, ToMonument, ToOssuary, TakeSkull, PlaceSkull, Pray, ToTreasure, TakeBonebreaker, ToTunnel };
     using CatacombChoice = std::pair<const char*, CatacombAction>;
     std::vector<CatacombChoice> catacombChoices() const;
     bool performCatacombAction(CatacombAction action);
