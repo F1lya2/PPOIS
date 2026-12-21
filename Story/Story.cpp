@@ -84,6 +84,15 @@ const Scene BonebreakerHall{
 
 Берегись статуй! Если вы решитесь на взаимодействие с ними, они могут пробудиться к жизни и предпринять попытку атаковать вас. Оправдывает ли награда столь высокий риск?)guide"
 };
+
+const Scene StoneHunters{
+    "Каменные охотники — Статуи-скелеты",
+    R"guide(Зловещие статуи, которые могут ожить в любой момент, вызывают большое беспокойство.
+
+Если потенциальная жертва попадёт в поле их зрения, они начинают медленно приближаться к человеку без его ведома. Несмотря на свои большие размеры и вес, статуи при приближении производят мало шума.
+
+Если жертва не будет осторожна и статуе удастся её поймать, её невероятная сила может раздавить её в течение нескольких секунд.)guide"
+};
 }
 
 const Scene& Story::outskirts() { return Outskirts; }
@@ -112,6 +121,8 @@ const Scene& Story::motherMonument() { return MotherMonument; }
 const Scene& Story::octagonalOssuary() { return OctagonalOssuary; }
 
 const Scene& Story::bonebreakerHall() { return BonebreakerHall; }
+
+const Scene& Story::stoneHunters() { return StoneHunters; }
 
 void Story::touchBlade(Character& hero) {
     hero.states().add(Effect::Curse);

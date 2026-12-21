@@ -2,6 +2,7 @@
 
 #include "CatacombBattle.hpp"
 #include "../Console.hpp"
+#include "../Story/Story.hpp"
 
 #include <iostream>
 
@@ -34,7 +35,7 @@ std::vector<Game::CatacombChoice> Game::catacombChoices() const {
         case ChapterStage::BonebreakerHall: {
             std::vector<CatacombChoice> options{{"Вернуться к памятнику", Action::ToMonument}};
             if (!state_.catacombs.bonebreakerTaken) {
-                options.emplace_back("Взять Костелом", Action::TakeBonebreaker);
+                options.emplace_back("Подойти к саркофагу с Костеломом", Action::TakeBonebreaker);
             }
             return options;
         }
@@ -82,6 +83,18 @@ bool Game::performCatacombAction(CatacombAction action) {
             }
             return true;
         case CatacombAction::TakeBonebreaker:
+            if (!state_.catacombs.hunterDefeated) {
+                const Scene& hunters = Story::stoneHunters();
+                std::cout << "\n== " << hunters.title << " ==\n";
+                Console::typeDescription(hunters.description);
+                if (Console::choose({"Рискнуть и взять клинок", "Отойти от саркофага"}) != 1) {
+                    return true;
+                }
+                if (!winCatacombBattle(CatacombEnemy::StoneHunter)) {
+                    return false;
+                }
+                state_.catacombs.hunterDefeated = true;
+            }
             if (state_.hero.addItem(ItemId::Bonebreaker)) {
                 state_.catacombs.bonebreakerTaken = true;
                 std::cout << "Ты забираешь Костелом. Клинок можно экипировать в инвентаре.\n";

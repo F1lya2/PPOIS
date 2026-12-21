@@ -74,7 +74,8 @@ bool SaveFile::read(GameState& state) const {
                                      progress.bonebreakerTaken || progress.bossDefeated;
     if ((chapter < ChapterStage::PaupersCatacombs && hasCatacombProgress) ||
         (progress.skullPlaced && !progress.ossuaryCleared) ||
-        ((chapter == ChapterStage::BonebreakerHall || progress.bonebreakerTaken) && !progress.skullPlaced)) {
+        ((chapter == ChapterStage::BonebreakerHall || progress.hunterDefeated) && !progress.skullPlaced) ||
+        (progress.bonebreakerTaken && !progress.hunterDefeated)) {
         return false;
     }
     const bool passedCoffin = chapter >= ChapterStage::GrandTomb;
