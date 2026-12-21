@@ -1,5 +1,8 @@
 #include "Game.hpp"
 
+#include "CatacombBattle.hpp"
+#include "../Console.hpp"
+
 #include <iostream>
 
 std::vector<Game::CatacombChoice> Game::catacombChoices() const {
@@ -46,12 +49,32 @@ bool Game::performCatacombAction(CatacombAction action) {
         case CatacombAction::ToMonument: state_.stage = ChapterStage::MotherMonument; break;
         case CatacombAction::ToOssuary: state_.stage = ChapterStage::OctagonalOssuary; break;
         case CatacombAction::ToTreasure: state_.stage = ChapterStage::BonebreakerHall; break;
-        case CatacombAction::TakeSkull:
+        case CatacombAction::TakeSkull: {
+            if (!state_.catacombs.ossuaryCleared) {
+                const int approach = Console::choose({
+                    "Прокрасться вдоль стены (ловкость 2+)",
+                    "Вступить в бой со стражем", "Отойти"
+                });
+                if (approach == 0 || approach == 3) {
+                    return true;
+                }
+                if (approach == 1 && check(state_.hero.stat(Stat::Dexterity), 2)) {
+                    std::cout << "Ты минуешь кости, не потревожив стража.\n";
+                } else {
+                    if (approach == 1) {
+                        std::cout << "Под ногой хрустит кость. Страж оживает.\n";
+                    }
+                    if (!winCatacombBattle(CatacombEnemy::OssuaryGuard)) {
+                        return false;
+                    }
+                }
+            }
             if (state_.hero.addItem(ItemId::StoneSkullHalf)) {
                 state_.catacombs.ossuaryCleared = true;
                 std::cout << "Ты забираешь каменную половину черепа.\n";
             }
             return true;
+        }
         case CatacombAction::PlaceSkull:
             if (state_.hero.discard(ItemId::StoneSkullHalf)) {
                 state_.catacombs.skullPlaced = true;
@@ -71,5 +94,19 @@ bool Game::performCatacombAction(CatacombAction action) {
             return true;
     }
     showScene();
+    return true;
+}
+
+bool Game::winCatacombBattle(CatacombEnemy enemy) {
+    Character hero = state_.hero;
+    const BattleResult result = fightCatacombEnemy(hero, enemy);
+    if (result == BattleResult::Defeat) {
+        std::cout << "\nПОРАЖЕНИЕ\nКатакомбы не отпустили тебя.\n";
+    }
+    if (result != BattleResult::Victory) {
+        return false;
+    }
+    std::cout << "\nПОБЕДА\n";
+    state_.hero = std::move(hero);
     return true;
 }

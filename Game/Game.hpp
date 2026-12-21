@@ -5,6 +5,8 @@
 #include <utility>
 #include <vector>
 
+enum class CatacombEnemy;
+
 class Game {
 public:
     void run();
@@ -23,6 +25,7 @@ private:
     using CatacombChoice = std::pair<const char*, CatacombAction>;
     std::vector<CatacombChoice> catacombChoices() const;
     bool performCatacombAction(CatacombAction action);
+    bool winCatacombBattle(CatacombEnemy enemy);
 
     GameState state_;
     SaveFile save_{"vermis.sav"};
