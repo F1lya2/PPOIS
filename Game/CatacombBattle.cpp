@@ -1,5 +1,7 @@
 #include "CatacombBattle.hpp"
 
+#include "BattleFeedback.hpp"
+
 #include "../Combat/Combat.hpp"
 #include "../Console.hpp"
 
@@ -78,8 +80,11 @@ BattleResult fightCatacombEnemy(Character& hero, CatacombEnemy enemy) {
         combat.beginHeroTurn();
         const auto& move = encounter.moves[moveIndex];
         std::cout << "\nГерой " << hero.healthBar() << " | " << encounter.name << ' '
-                  << Character::formatHealthBar(target.hp, encounter.hp) << '\n'
-                  << move.warning << '\n';
+                  << Character::formatHealthBar(target.hp, encounter.hp) << '\n';
+        const bool dangerousMove = move.kind == MoveKind::Crush || move.kind == MoveKind::Lunge ||
+                                   move.kind == MoveKind::Miasma;
+        Console::printStyled(move.warning, dangerousMove ? TextStyle::Danger : TextStyle::Cold);
+        std::cout << '\n';
 
         std::vector<std::string> options{opening ? "Контратаковать" : "Атаковать", "Защищаться"};
         const bool canWhistle = boss && hero.weapon().id == ItemId::WhistlingDeath && !hero.whistleUsed();
@@ -113,6 +118,7 @@ BattleResult fightCatacombEnemy(Character& hero, CatacombEnemy enemy) {
             const int dealt = combat.attack(opening ? std::max(first, second) : first, second, damage);
             if (dealt > 0) {
                 std::cout << "Ты наносишь урон: " << dealt << ".\n";
+                showBattleHealthDrop(std::string(encounter.name) + ": ", target.hp + dealt, target.hp, encounter.hp);
             } else {
                 std::cout << "Промах.\n";
             }
@@ -124,7 +130,8 @@ BattleResult fightCatacombEnemy(Character& hero, CatacombEnemy enemy) {
         if (boss && !fractured && target.hp <= encounter.hp / 2) {
             fractured = true;
             --target.defense;
-            std::cout << "Костяная броня трескается. Воплощение становится уязвимее, но бьёт сильнее.\n";
+            Console::blinkLine("Костяная броня трескается.", TextStyle::Danger);
+            std::cout << "Воплощение становится уязвимее, но бьёт сильнее.\n";
         }
 
         const bool avoidedMist = move.kind == MoveKind::Miasma && (holdBreath || reposition);
@@ -136,7 +143,15 @@ BattleResult fightCatacombEnemy(Character& hero, CatacombEnemy enemy) {
         } else if (move.damage > 0) {
             const int pressure = fractured && move.kind != MoveKind::Miasma ? 1 : 0;
             const int received = combat.receiveAttack(move.damage + pressure);
-            std::cout << "Получено урона: " << received << ".\n";
+            const std::string impact = "Получено урона: " + std::to_string(received) + '.';
+            if (received >= 3 && dangerousMove) {
+                Console::shakeLine(impact, TextStyle::Danger);
+            } else {
+                std::cout << impact << '\n';
+            }
+            if (received > 0) {
+                showBattleHealthDrop("Твоё здоровье: ", hero.hp() + received, hero.hp(), hero.maxHp());
+            }
         }
         opening = (move.kind == MoveKind::Miasma && holdBreath) ||
                   avoidedLunge || (guarding && move.kind == MoveKind::Crush);

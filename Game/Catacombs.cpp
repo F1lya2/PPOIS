@@ -149,12 +149,16 @@ bool Game::winCatacombBattle(CatacombEnemy enemy) {
     Character hero = state_.hero;
     const BattleResult result = fightCatacombEnemy(hero, enemy);
     if (result == BattleResult::Defeat) {
-        std::cout << "\nПОРАЖЕНИЕ\nКатакомбы не отпустили тебя.\n";
+        using namespace std::chrono_literals;
+        std::cout << '\n';
+        Console::typeLine("ПОРАЖЕНИЕ", TextStyle::Danger, 140ms);
+        std::cout << "Катакомбы не отпустили тебя.\n";
     }
     if (result != BattleResult::Victory) {
         return false;
     }
-    std::cout << "\nПОБЕДА\n";
+    std::cout << '\n';
+    Console::blinkLine("ПОБЕДА", TextStyle::Victory);
     state_.hero = std::move(hero);
     return true;
 }

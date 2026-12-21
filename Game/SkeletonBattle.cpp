@@ -1,5 +1,7 @@
 #include "SkeletonBattle.hpp"
 
+#include "BattleFeedback.hpp"
+
 #include "../Combat/Combat.hpp"
 #include "../Console.hpp"
 
@@ -8,7 +10,6 @@
 #include <iostream>
 #include <random>
 #include <string>
-#include <vector>
 
 namespace {
 constexpr int SkeletonMaxHp = 12;
@@ -29,14 +30,6 @@ constexpr std::array<SkeletonMove, 3> SkeletonMoves{{
 
 int roll(std::mt19937& random, int sides) {
     return std::uniform_int_distribution<int>{1, sides}(random);
-}
-
-void showHealthDrop(const std::string& label, int oldHp, int newHp, int maxHp) {
-    std::vector<std::string> frames;
-    for (int hp = oldHp; hp >= newHp; --hp) {
-        frames.push_back(label + Character::formatHealthBar(hp, maxHp));
-    }
-    Console::fadeLine(frames);
 }
 }
 
@@ -80,7 +73,7 @@ BattleResult fightSkeleton(Character& hero) {
             const int dealt = combat.attack(attackRoll, secondRoll, damage);
             if (dealt > 0) {
                 std::cout << "Ты наносишь урон: " << dealt << ".\n";
-                showHealthDrop("Скелет: ", skeleton.hp + dealt, skeleton.hp, SkeletonMaxHp);
+                showBattleHealthDrop("Скелет: ", skeleton.hp + dealt, skeleton.hp, SkeletonMaxHp);
             } else {
                 std::cout << "Промах.\n";
             }
@@ -95,7 +88,7 @@ BattleResult fightSkeleton(Character& hero) {
                                                 : "Скелет наносит урон: ";
             Console::shakeLine(impact + std::to_string(received) + '.', TextStyle::Danger);
             if (received > 0) {
-                showHealthDrop("Твоё здоровье: ", hero.hp() + received, hero.hp(), hero.maxHp());
+                showBattleHealthDrop("Твоё здоровье: ", hero.hp() + received, hero.hp(), hero.maxHp());
             }
         }
         counterattackReady = guarding && move.heavy;
