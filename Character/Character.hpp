@@ -44,6 +44,7 @@ public:
     int hp() const;
     int maxHp() const;
     void takeDamage(int damage);
+    void recover();
 
     // Returns a text health bar, for example: [████████░░] 8/10.
     std::string healthBar(std::size_t width = 10) const;
