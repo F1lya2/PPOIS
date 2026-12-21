@@ -28,8 +28,13 @@ std::vector<Game::CatacombChoice> Game::catacombChoices() const {
             }
             return options;
         }
-        case ChapterStage::BonebreakerHall:
-            return {{"Вернуться к памятнику", Action::ToMonument}};
+        case ChapterStage::BonebreakerHall: {
+            std::vector<CatacombChoice> options{{"Вернуться к памятнику", Action::ToMonument}};
+            if (!state_.catacombs.bonebreakerTaken) {
+                options.emplace_back("Взять Костелом", Action::TakeBonebreaker);
+            }
+            return options;
+        }
         default:
             return {};
     }
@@ -51,6 +56,12 @@ bool Game::performCatacombAction(CatacombAction action) {
             if (state_.hero.discard(ItemId::StoneSkullHalf)) {
                 state_.catacombs.skullPlaced = true;
                 std::cout << "Каменная половина встаёт на место. Открывается потайной ход.\n";
+            }
+            return true;
+        case CatacombAction::TakeBonebreaker:
+            if (state_.hero.addItem(ItemId::Bonebreaker)) {
+                state_.catacombs.bonebreakerTaken = true;
+                std::cout << "Ты забираешь Костелом. Клинок можно экипировать в инвентаре.\n";
             }
             return true;
         case CatacombAction::Pray:

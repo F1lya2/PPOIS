@@ -9,7 +9,7 @@
 
 enum class HeroId { WanderingAngel, Seer, ChildSeeker, FallenHero, PrincessNail, Count };
 enum class Stat { Strength, Constitution, Dexterity, Intellect, Wisdom, Charisma, Count };
-enum class ItemId { None, SerpentFang, HerbPouch, WhistlingDeath, MotherDoll, BrokenBadge, TokenOfLoyalty, SeveredFinger, StoneSkullHalf, Count };
+enum class ItemId { None, SerpentFang, HerbPouch, WhistlingDeath, MotherDoll, BrokenBadge, TokenOfLoyalty, SeveredFinger, StoneSkullHalf, Bonebreaker, Count };
 
 using Modifiers = std::array<int, static_cast<std::size_t>(Stat::Count)>;
 
