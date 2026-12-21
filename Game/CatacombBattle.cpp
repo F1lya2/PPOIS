@@ -4,12 +4,12 @@
 #include "../Console.hpp"
 
 #include <algorithm>
-#include <array>
 #include <iostream>
 #include <random>
+#include <vector>
 
 namespace {
-enum class MoveKind { Strike, Crush, Windup };
+enum class MoveKind { Strike, Crush, Windup, Miasma, Lunge };
 
 struct EnemyMove {
     const char* warning;
@@ -21,10 +21,10 @@ struct Encounter {
     const char* name;
     int hp;
     int defense;
-    std::array<EnemyMove, 3> moves;
+    std::vector<EnemyMove> moves;
 };
 
-constexpr Encounter OssuaryGuard{
+const Encounter OssuaryGuard{
     "Страж оссуария", 9, 8, {{
         {"Кости складываются в руку для быстрого удара.", 1, MoveKind::Strike},
         {"Страж тянется к осыпавшимся костям. Есть время на удар.", 0, MoveKind::Windup},
@@ -32,7 +32,7 @@ constexpr Encounter OssuaryGuard{
     }}
 };
 
-constexpr Encounter StoneHunter{
+const Encounter StoneHunter{
     "Каменный охотник", 12, 9, {{
         {"Статуя делает шаг и заносит каменную руку для удара.", 2, MoveKind::Strike},
         {"Каменный охотник переносит вес вперёд. Сейчас он не атакует.", 0, MoveKind::Windup},
@@ -40,17 +40,37 @@ constexpr Encounter StoneHunter{
     }}
 };
 
+const Encounter Abomination{
+    "Воплощение разложения", 18, 9, {{
+        {"Из грудной клетки вырывается зловоние. Задержи дыхание или смени позицию.", 3, MoveKind::Miasma},
+        {"Кости срастаются в новый сустав. В этот ход противник не атакует.", 0, MoveKind::Windup},
+        {"Существо готовит прямой выпад. Смени позицию, чтобы открыть его для удара.", 6, MoveKind::Lunge},
+        {"Костяные отростки описывают широкую дугу. Блок смягчит удар.", 3, MoveKind::Crush}
+    }}
+};
+
+const Encounter& encounterFor(CatacombEnemy enemy) {
+    switch (enemy) {
+        case CatacombEnemy::OssuaryGuard: return OssuaryGuard;
+        case CatacombEnemy::StoneHunter: return StoneHunter;
+        case CatacombEnemy::Abomination: return Abomination;
+    }
+    return OssuaryGuard;
+}
+
 int roll(std::mt19937& random, int sides) {
     return std::uniform_int_distribution<int>{1, sides}(random);
 }
 }
 
 BattleResult fightCatacombEnemy(Character& hero, CatacombEnemy enemy) {
-    const Encounter& encounter = enemy == CatacombEnemy::OssuaryGuard ? OssuaryGuard : StoneHunter;
+    const bool boss = enemy == CatacombEnemy::Abomination;
+    const Encounter& encounter = encounterFor(enemy);
     Opponent target{encounter.hp, encounter.defense, true};
     Combat combat(hero, target);
     std::mt19937 random{std::random_device{}()};
     bool opening = false;
+    bool fractured = false;
     std::size_t moveIndex = 0;
 
     std::cout << "\n=== " << encounter.name << " ===\n";
@@ -61,15 +81,32 @@ BattleResult fightCatacombEnemy(Character& hero, CatacombEnemy enemy) {
                   << Character::formatHealthBar(target.hp, encounter.hp) << '\n'
                   << move.warning << '\n';
 
-        const int choice = Console::choose({opening ? "Контратаковать" : "Атаковать", "Защищаться"});
+        std::vector<std::string> options{opening ? "Контратаковать" : "Атаковать", "Защищаться"};
+        const bool canWhistle = boss && hero.weapon().id == ItemId::WhistlingDeath && !hero.whistleUsed();
+        if (boss) {
+            options.emplace_back("Задержать дыхание");
+            options.emplace_back("Сменить позицию");
+            if (canWhistle) {
+                options.emplace_back("Свистнуть и атаковать");
+            }
+        }
+
+        const int choice = Console::choose(options);
         if (choice == 0) {
             return BattleResult::Interrupted;
         }
 
         const bool guarding = choice == 2;
-        if (guarding) {
+        const bool holdBreath = choice == 3;
+        const bool reposition = choice == 4;
+        const bool whistle = canWhistle && choice == 5;
+        if (guarding && move.kind != MoveKind::Miasma) {
             combat.defend();
-        } else {
+        }
+        if (choice == 1 || whistle) {
+            if (whistle && combat.frighteningWhistle(5)) {
+                std::cout << "Свист сбивает Воплощение с толку.\n";
+            }
             const int first = roll(random, 20);
             const int second = roll(random, 20);
             const int damage = 1 + roll(random, hero.weapon().isWeapon ? 6 : 4) + (opening ? 2 : 0);
@@ -84,11 +121,25 @@ BattleResult fightCatacombEnemy(Character& hero, CatacombEnemy enemy) {
             }
         }
 
-        if (move.damage > 0) {
-            const int received = combat.receiveAttack(move.damage);
+        if (boss && !fractured && target.hp <= encounter.hp / 2) {
+            fractured = true;
+            --target.defense;
+            std::cout << "Костяная броня трескается. Воплощение становится уязвимее, но бьёт сильнее.\n";
+        }
+
+        const bool avoidedMist = move.kind == MoveKind::Miasma && (holdBreath || reposition);
+        const bool avoidedLunge = move.kind == MoveKind::Lunge && reposition;
+        if (avoidedMist) {
+            std::cout << "Тлетворное облако рассеивается. Здоровье не потеряно.\n";
+        } else if (avoidedLunge) {
+            std::cout << "Ты уходишь с линии выпада. Воплощение открыто для контратаки.\n";
+        } else if (move.damage > 0) {
+            const int pressure = fractured && move.kind != MoveKind::Miasma ? 1 : 0;
+            const int received = combat.receiveAttack(move.damage + pressure);
             std::cout << "Получено урона: " << received << ".\n";
         }
-        opening = guarding && move.kind == MoveKind::Crush;
+        opening = (move.kind == MoveKind::Miasma && holdBreath) ||
+                  avoidedLunge || (guarding && move.kind == MoveKind::Crush);
         moveIndex = (moveIndex + 1) % encounter.moves.size();
     }
     return BattleResult::Defeat;
