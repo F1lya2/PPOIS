@@ -219,6 +219,9 @@ void Game::showScene() const {
         case ChapterStage::FarTunnel:
             printScene(Story::farTunnel(), TextStyle::Cold);
             break;
+        case ChapterStage::CatacombsExit:
+            printScene(Story::catacombsExit(), TextStyle::Cold);
+            break;
     }
 }
 

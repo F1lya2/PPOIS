@@ -17,6 +17,7 @@ public:
     static const Scene& cemetery();
     static const Scene& cryptEntrance();
     static const Scene& paupersCatacombs();
+    static const Scene& catacombsExit();
     static const Scene& embodimentOfDecay();
     static const Scene& bonePile();
     static const Scene& farTunnel();

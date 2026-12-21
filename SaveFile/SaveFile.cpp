@@ -61,7 +61,7 @@ bool SaveFile::read(GameState& state) const {
         (version >= 3 && !(in >> progress.ossuaryCleared >> progress.skullPlaced >> progress.blessed
                              >> progress.hunterDefeated >> progress.bonebreakerTaken >> progress.bossDefeated)) ||
         !(in >> count) ||
-        stage < 0 || stage > static_cast<int>(ChapterStage::FarTunnel) ||
+        stage < 0 || stage > static_cast<int>(ChapterStage::CatacombsExit) ||
         heroId < 0 || heroId >= static_cast<int>(HeroId::Count) ||
         equipped < 0 || equipped >= static_cast<int>(ItemId::Count) ||
         count < 0 || count > 2 + knightSearched + (progress.ossuaryCleared && !progress.skullPlaced) + progress.bonebreakerTaken) {
@@ -75,7 +75,8 @@ bool SaveFile::read(GameState& state) const {
     if ((chapter < ChapterStage::PaupersCatacombs && hasCatacombProgress) ||
         (progress.skullPlaced && !progress.ossuaryCleared) ||
         ((chapter == ChapterStage::BonebreakerHall || progress.hunterDefeated) && !progress.skullPlaced) ||
-        (progress.bonebreakerTaken && !progress.hunterDefeated)) {
+        (progress.bonebreakerTaken && !progress.hunterDefeated) ||
+        (chapter == ChapterStage::CatacombsExit && !progress.bossDefeated)) {
         return false;
     }
     const bool passedCoffin = chapter >= ChapterStage::GrandTomb;

@@ -41,7 +41,10 @@ std::vector<Game::CatacombChoice> Game::catacombChoices() const {
             return options;
         }
         case ChapterStage::FarTunnel:
-            return {{"Вернуться на перекрёсток", Action::ToHub}};
+            return {{"Вернуться на перекрёсток", Action::ToHub},
+                    state_.catacombs.bossDefeated
+                        ? CatacombChoice{"Выйти к свету", Action::ToExit}
+                        : CatacombChoice{"Подойти к груде костей", Action::ChallengeBoss}};
         default:
             return {};
     }
@@ -53,6 +56,24 @@ bool Game::performCatacombAction(CatacombAction action) {
         case CatacombAction::ToMonument: state_.stage = ChapterStage::MotherMonument; break;
         case CatacombAction::ToOssuary: state_.stage = ChapterStage::OctagonalOssuary; break;
         case CatacombAction::ToTunnel: state_.stage = ChapterStage::FarTunnel; break;
+        case CatacombAction::ToExit: state_.stage = ChapterStage::CatacombsExit; break;
+        case CatacombAction::ChallengeBoss: {
+            const Scene& pile = Story::bonePile();
+            const Scene& boss = Story::embodimentOfDecay();
+            std::cout << '\n';
+            Console::typeDescription(pile.description);
+            std::cout << "\n== " << boss.title << " ==\n";
+            Console::typeDescription(boss.description);
+            if (Console::choose({"Вступить в бой", "Отойти"}) != 1) {
+                return true;
+            }
+            if (!winCatacombBattle(CatacombEnemy::Abomination)) {
+                return false;
+            }
+            state_.catacombs.bossDefeated = true;
+            std::cout << "Свет в дальнем конце туннеля больше никто не преграждает.\n";
+            return true;
+        }
         case CatacombAction::ToTreasure: state_.stage = ChapterStage::BonebreakerHall; break;
         case CatacombAction::TakeSkull: {
             if (!state_.catacombs.ossuaryCleared) {

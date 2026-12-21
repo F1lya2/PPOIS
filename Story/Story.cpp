@@ -116,6 +116,13 @@ const Scene EmbodimentOfDecay{
 
 Если вы решите вступить в бой, то вам следует либо задержать дыхание, либо сменить позицию. В противном случае вы рискуете остаться в катакомбах навсегда.)guide"
 };
+
+const Scene CatacombsExit{
+    "Выход к свету",
+    R"guide(Холодный воздух касается лица. Позади остаются мрачные своды, а впереди свет пробивается сквозь узкий проём.
+
+Ты выходишь из катакомб бедняков.)guide"
+};
 }
 
 const Scene& Story::outskirts() { return Outskirts; }
@@ -152,6 +159,8 @@ const Scene& Story::farTunnel() { return FarTunnel; }
 const Scene& Story::bonePile() { return BonePile; }
 
 const Scene& Story::embodimentOfDecay() { return EmbodimentOfDecay; }
+
+const Scene& Story::catacombsExit() { return CatacombsExit; }
 
 void Story::touchBlade(Character& hero) {
     hero.states().add(Effect::Curse);
