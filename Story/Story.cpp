@@ -57,6 +57,22 @@ const Scene PaupersCatacombs{
 
 Стены этих мрачных коридоров, напоминающих бездну, сплошь увешаны костями, а в воздухе витает тлетворный дух тления. В тёмных проходах постоянно капает вода, создавая атмосферу безысходности и отчаяния.)guide"
 };
+
+const Scene MotherMonument{
+    "Памятник, посвящённый матери",
+    R"guide(На одном из перекрёстков лабиринтообразных катакомб стоит памятник матери. Под пьедесталом статуи находится надпись, которая гласит:
+
+«Наша милосердная мать ведёт нас сквозь тьму. Её слова успокаивают и нежны, а её взгляд отражает наш собственный».
+
+Извлеките каменную половину черепа, хранящуюся в одном из оссуариев, и водрузите её на статую. Это действие откроет потайной ход, ведущий в сокровищницу.
+
+О, матушка, моя дорогая, даруй мне свет и любовь свою, выведи меня из мрака.)guide"
+};
+
+const Scene OctagonalOssuary{
+    "Восьмиугольный оссуарий",
+    R"guide(Оссуарий с черепом расположен в восьмиугольной комнате в конце коридора, который охраняют зловещие кости.)guide"
+};
 }
 
 const Scene& Story::outskirts() { return Outskirts; }
@@ -79,6 +95,10 @@ const std::array<std::string_view, 4>& Story::knightLines() {
 
 const Scene& Story::cryptEntrance() { return CryptEntrance; }
 const Scene& Story::paupersCatacombs() { return PaupersCatacombs; }
+
+const Scene& Story::motherMonument() { return MotherMonument; }
+
+const Scene& Story::octagonalOssuary() { return OctagonalOssuary; }
 
 void Story::touchBlade(Character& hero) {
     hero.states().add(Effect::Curse);

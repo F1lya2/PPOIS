@@ -117,7 +117,7 @@ void Game::playChapter() {
             resolvedCoffin ? "Подняться к величественному могильнику" :
             stage == ChapterStage::GrandTomb ? "Пойти ко входу в усыпальницу" :
             stage == ChapterStage::CryptEntrance ? "Посмотреть итог главы" :
-            stage == ChapterStage::PaupersCatacombs ? "Осмотреть катакомбы" : "Подойти к гробу",
+            stage >= ChapterStage::PaupersCatacombs ? "Осмотреться" : "Подойти к гробу",
             "Персонаж и состояния", "Инвентарь", "Сохранить игру", "Главное меню"
         };
         if (stage == ChapterStage::GrandTomb) {
@@ -126,7 +126,19 @@ void Game::playChapter() {
             options.emplace_back("Спуститься в Катакомбы бедняков");
         }
 
-        switch (Console::choose(options)) {
+        const auto catacombActions = catacombChoices();
+        for (const auto& choice : catacombActions) {
+            options.emplace_back(choice.first);
+        }
+        const int choice = Console::choose(options);
+        if (!catacombActions.empty() && choice >= 6) {
+            if (!performCatacombAction(catacombActions.at(static_cast<std::size_t>(choice - 6)).second)) {
+                return;
+            }
+            continue;
+        }
+
+        switch (choice) {
             case 1:
                 if (stage == ChapterStage::Outskirts) {
                     state_.stage = ChapterStage::Cemetery;
@@ -139,7 +151,7 @@ void Game::playChapter() {
                     showScene();
                 } else if (stage == ChapterStage::CryptEntrance) {
                     showChapterSummary();
-                } else if (stage == ChapterStage::PaupersCatacombs) {
+                } else if (stage >= ChapterStage::PaupersCatacombs) {
                     showScene();
                 } else if (!chooseAtCemetery()) {
                     return;
@@ -194,6 +206,12 @@ void Game::showScene() const {
             break;
         case ChapterStage::PaupersCatacombs:
             printScene(Story::paupersCatacombs(), TextStyle::Cold);
+            break;
+        case ChapterStage::MotherMonument:
+            printScene(Story::motherMonument(), TextStyle::Cold);
+            break;
+        case ChapterStage::OctagonalOssuary:
+            printScene(Story::octagonalOssuary(), TextStyle::Cold);
             break;
     }
 }

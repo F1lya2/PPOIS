@@ -2,6 +2,9 @@
 
 #include "../SaveFile/SaveFile.hpp"
 
+#include <utility>
+#include <vector>
+
 class Game {
 public:
     void run();
@@ -15,6 +18,11 @@ private:
     void talkToKnight();
     void openInventory();
     void showHero() const;
+
+    enum class CatacombAction { ToHub, ToMonument, ToOssuary };
+    using CatacombChoice = std::pair<const char*, CatacombAction>;
+    std::vector<CatacombChoice> catacombChoices() const;
+    bool performCatacombAction(CatacombAction action);
 
     GameState state_;
     SaveFile save_{"vermis.sav"};
