@@ -64,7 +64,7 @@ bool SaveFile::read(GameState& state) const {
         stage < 0 || stage > static_cast<int>(ChapterStage::OctagonalOssuary) ||
         heroId < 0 || heroId >= static_cast<int>(HeroId::Count) ||
         equipped < 0 || equipped >= static_cast<int>(ItemId::Count) ||
-        count < 0 || count > (knightSearched ? 3 : 2)) {
+        count < 0 || count > 2 + knightSearched + (progress.ossuaryCleared && !progress.skullPlaced)) {
         return false;
     }
 
@@ -96,7 +96,9 @@ bool SaveFile::read(GameState& state) const {
         const bool isStartingItem = value == static_cast<int>(profile(id).startingItem);
         const bool isLoot = bladeTaken && value == static_cast<int>(ItemId::WhistlingDeath);
         const bool isKnightLoot = knightSearched && value == static_cast<int>(ItemId::SeveredFinger);
-        if ((!isStartingItem && !isLoot && !isKnightLoot) || !hero.addItem(static_cast<ItemId>(value))) {
+        const bool isSkull = progress.ossuaryCleared && !progress.skullPlaced &&
+                             value == static_cast<int>(ItemId::StoneSkullHalf);
+        if ((!isStartingItem && !isLoot && !isKnightLoot && !isSkull) || !hero.addItem(static_cast<ItemId>(value))) {
             return false;
         }
     }
