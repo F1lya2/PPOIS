@@ -4,6 +4,7 @@
 #include "../Console.hpp"
 #include "../Story/Story.hpp"
 
+#include <chrono>
 #include <iostream>
 
 std::vector<Game::CatacombChoice> Game::catacombChoices() const {
@@ -51,6 +52,8 @@ std::vector<Game::CatacombChoice> Game::catacombChoices() const {
 }
 
 bool Game::performCatacombAction(CatacombAction action) {
+    using namespace std::chrono_literals;
+
     switch (action) {
         case CatacombAction::ToHub: state_.stage = ChapterStage::PaupersCatacombs; break;
         case CatacombAction::ToMonument: state_.stage = ChapterStage::MotherMonument; break;
@@ -62,7 +65,11 @@ bool Game::performCatacombAction(CatacombAction action) {
             const Scene& boss = Story::embodimentOfDecay();
             std::cout << '\n';
             Console::typeDescription(pile.description);
-            std::cout << "\n== " << boss.title << " ==\n";
+            Console::pauseFor(400ms);
+            Console::shakeLine("Кости срастаются перед тобой.", TextStyle::Danger);
+            std::cout << "\n== ";
+            Console::printStyled(boss.title, TextStyle::Danger);
+            std::cout << " ==\n";
             Console::typeDescription(boss.description);
             if (Console::choose({"Вступить в бой", "Отойти"}) != 1) {
                 return true;
@@ -104,7 +111,9 @@ bool Game::performCatacombAction(CatacombAction action) {
         case CatacombAction::PlaceSkull:
             if (state_.hero.discard(ItemId::StoneSkullHalf)) {
                 state_.catacombs.skullPlaced = true;
-                std::cout << "Каменная половина встаёт на место. Открывается потайной ход.\n";
+                Console::typeLine("Каменная половина встаёт на место.", TextStyle::Knight, 18ms);
+                Console::pauseFor(250ms);
+                Console::typeLine("Открывается потайной ход.", TextStyle::Cold, 18ms);
             }
             return true;
         case CatacombAction::TakeBonebreaker:
@@ -115,6 +124,7 @@ bool Game::performCatacombAction(CatacombAction action) {
                 if (Console::choose({"Рискнуть и взять клинок", "Отойти от саркофага"}) != 1) {
                     return true;
                 }
+                Console::blinkLine("Одна из статуй поворачивает голову.", TextStyle::Danger);
                 if (!winCatacombBattle(CatacombEnemy::StoneHunter)) {
                     return false;
                 }
