@@ -7,10 +7,20 @@
 enum class ChapterStage { Outskirts, Cemetery, BladeLeft, BladeTaken, GrandTomb, CryptEntrance, PaupersCatacombs,
                           MotherMonument, OctagonalOssuary };
 
+struct CatacombProgress {
+    bool ossuaryCleared = false;
+    bool skullPlaced = false;
+    bool blessed = false;
+    bool hunterDefeated = false;
+    bool bonebreakerTaken = false;
+    bool bossDefeated = false;
+};
+
 struct GameState {
     Character hero{HeroId::WanderingAngel};
     ChapterStage stage = ChapterStage::Outskirts;
     bool knightSearched = false;
+    CatacombProgress catacombs{};
 };
 
 class SaveFile {
