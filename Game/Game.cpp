@@ -14,9 +14,8 @@
 
 namespace {
 void printScene(const Scene& scene, TextStyle style, std::string_view illustration = {}) {
-    std::cout << "\n== ";
-    Console::printStyled(scene.title, style);
-    std::cout << " ==\n" << illustration;
+    Console::printHeading(scene.title, style);
+    std::cout << illustration;
     Console::typeDescription(scene.description);
 }
 
@@ -50,7 +49,7 @@ void printWeapon(const Character& hero) {
 
 void Game::run() {
     while (std::cin) {
-        std::cout << "\n=== VERMIS ===\n";
+        Console::printHeading("VERMIS", TextStyle::Cold, "===");
         switch (Console::choose({"Новая игра", "Загрузить игру", "Выход"})) {
             case 1:
                 if (selectHero()) {
@@ -208,7 +207,7 @@ void Game::showScene() const {
             printScene(Story::paupersCatacombs(), TextStyle::Cold);
             break;
         case ChapterStage::MotherMonument:
-            printScene(Story::motherMonument(), TextStyle::Cold);
+            printScene(Story::motherMonument(), TextStyle::Knight);
             break;
         case ChapterStage::OctagonalOssuary:
             printScene(Story::octagonalOssuary(), TextStyle::Cold);
@@ -227,8 +226,8 @@ void Game::showScene() const {
 
 void Game::showChapterSummary() const {
     const Character& hero = state_.hero;
-    std::cout << "\n== Итог первой главы ==\n"
-              << "Герой дошёл до входа в усыпальницу.\n"
+    Console::printHeading("Итог первой главы", TextStyle::Cold);
+    std::cout << "Герой дошёл до входа в усыпальницу.\n"
               << (hero.states().has(Effect::Curse)
                       ? "Мёртвый воин побеждён. Свистящая смерть была взята.\n"
                       : "Свистящая смерть осталась в гробу.\n");

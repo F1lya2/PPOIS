@@ -67,9 +67,7 @@ bool Game::performCatacombAction(CatacombAction action) {
             Console::typeDescription(pile.description);
             Console::pauseFor(400ms);
             Console::shakeLine("Кости срастаются перед тобой.", TextStyle::Danger);
-            std::cout << "\n== ";
-            Console::printStyled(boss.title, TextStyle::Danger);
-            std::cout << " ==\n";
+            Console::printHeading(boss.title, TextStyle::Danger);
             Console::typeDescription(boss.description);
             if (Console::choose({"Вступить в бой", "Отойти"}) != 1) {
                 return true;
@@ -119,7 +117,7 @@ bool Game::performCatacombAction(CatacombAction action) {
         case CatacombAction::TakeBonebreaker:
             if (!state_.catacombs.hunterDefeated) {
                 const Scene& hunters = Story::stoneHunters();
-                std::cout << "\n== " << hunters.title << " ==\n";
+                Console::printHeading(hunters.title, TextStyle::Danger);
                 Console::typeDescription(hunters.description);
                 if (Console::choose({"Рискнуть и взять клинок", "Отойти от саркофага"}) != 1) {
                     return true;

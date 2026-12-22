@@ -40,7 +40,7 @@ BattleResult fightSkeleton(Character& hero) {
     std::size_t moveIndex = 0;
     bool counterattackReady = false;
 
-    std::cout << "\n=== Бой с Мёртвым воином ===\n";
+    Console::printHeading("Бой с Мёртвым воином", TextStyle::Danger, "===");
     while (hero.hp() > 0 && skeleton.hp > 0) {
         combat.beginHeroTurn();
         const SkeletonMove& move = SkeletonMoves[moveIndex];

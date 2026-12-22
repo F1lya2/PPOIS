@@ -12,6 +12,7 @@ enum class TextStyle { Default, Forest, Cold, Curse, Danger, Victory, Knight };
 class Console {
 public:
     static void printStyled(std::string_view text, TextStyle style);
+    static void printHeading(std::string_view title, TextStyle style, std::string_view border = "==");
     static void pauseFor(std::chrono::milliseconds duration);
     static void typeLine(std::string_view text, TextStyle style = TextStyle::Default,
                          std::chrono::milliseconds interval = std::chrono::milliseconds{65});

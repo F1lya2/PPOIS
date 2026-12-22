@@ -75,7 +75,7 @@ BattleResult fightCatacombEnemy(Character& hero, CatacombEnemy enemy) {
     bool fractured = false;
     std::size_t moveIndex = 0;
 
-    std::cout << "\n=== " << encounter.name << " ===\n";
+    Console::printHeading(encounter.name, TextStyle::Danger, "===");
     while (hero.hp() > 0) {
         combat.beginHeroTurn();
         const auto& move = encounter.moves[moveIndex];

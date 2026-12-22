@@ -49,6 +49,12 @@ void Console::printStyled(std::string_view text, TextStyle style) {
     std::cout << code << text << "\x1b[0m";
 }
 
+void Console::printHeading(std::string_view title, TextStyle style, std::string_view border) {
+    std::cout << '\n' << border << ' ';
+    printStyled(title, style);
+    std::cout << ' ' << border << '\n';
+}
+
 void Console::pauseFor(std::chrono::milliseconds duration) {
     if (!supportsEffects()) {
         return;
