@@ -19,6 +19,12 @@ void printScene(const Scene& scene, TextStyle style, std::string_view illustrati
     Console::typeDescription(scene.description);
 }
 
+void printAnimatedScene(const Scene& scene, TextStyle style, const HeroPortraitView& illustration) {
+    Console::printHeading(scene.title, style);
+    std::cout << illustration << '\n';
+    Console::typeDescription(scene.description);
+}
+
 void printItem(const Item& entry) {
     std::cout << '\n' << entry.name << '\n' << entry.description << '\n';
 }
@@ -200,7 +206,7 @@ void Game::showScene() const {
             printScene(Story::grandTomb(), TextStyle::Cold);
             break;
         case ChapterStage::CryptEntrance:
-            printScene(Story::cryptEntrance(), TextStyle::Cold);
+            printAnimatedScene(Story::cryptEntrance(), TextStyle::Cold, HeroPortraitView{SceneArt::CryptEntrance});
             std::cout << "\nКонец первой главы.\n";
             break;
         case ChapterStage::PaupersCatacombs:
