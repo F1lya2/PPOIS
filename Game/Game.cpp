@@ -210,7 +210,7 @@ void Game::showScene() const {
             std::cout << "\nКонец первой главы.\n";
             break;
         case ChapterStage::PaupersCatacombs:
-            printScene(Story::paupersCatacombs(), TextStyle::Cold);
+            printAnimatedScene(Story::paupersCatacombs(), TextStyle::Cold, HeroPortraitView{SceneArt::PaupersCatacombs});
             break;
         case ChapterStage::MotherMonument: {
             printScene(Story::motherMonument(), TextStyle::Knight);
