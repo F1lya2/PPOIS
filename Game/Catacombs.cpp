@@ -111,7 +111,7 @@ bool Game::performCatacombAction(CatacombAction action) {
                 state_.catacombs.skullPlaced = true;
                 Console::typeLine("Каменная половина встаёт на место.", TextStyle::Knight, 18ms);
                 Console::pauseFor(250ms);
-                Console::typeLine("Открывается потайной ход.", TextStyle::Cold, 18ms);
+                Console::shakeLine("Открывается потайной ход.", TextStyle::Cold);
             }
             return true;
         case CatacombAction::TakeBonebreaker:
@@ -122,7 +122,7 @@ bool Game::performCatacombAction(CatacombAction action) {
                 if (Console::choose({"Рискнуть и взять клинок", "Отойти от саркофага"}) != 1) {
                     return true;
                 }
-                Console::blinkLine("Одна из статуй поворачивает голову.", TextStyle::Danger);
+                Console::shakeLine("Одна из статуй поворачивает голову.", TextStyle::Danger);
                 if (!winCatacombBattle(CatacombEnemy::StoneHunter)) {
                     return false;
                 }
