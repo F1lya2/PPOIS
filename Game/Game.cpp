@@ -213,7 +213,7 @@ void Game::showScene() const {
             printAnimatedScene(Story::paupersCatacombs(), TextStyle::Cold, HeroPortraitView{SceneArt::PaupersCatacombs});
             break;
         case ChapterStage::MotherMonument: {
-            printScene(Story::motherMonument(), TextStyle::Knight);
+            printAnimatedScene(Story::motherMonument(), TextStyle::Knight, HeroPortraitView{SceneArt::MotherMonument});
             const auto& text = Story::motherMonumentText();
             std::cout << '\n';
             Console::typeDescription(text.inscription, TextStyle::Knight);
