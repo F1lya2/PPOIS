@@ -3,9 +3,7 @@ name: VERMIS CI/CD
 on:
   push:
     branches:
-      - main
-      - stasy_feature
-      - 'feature/**'
+      - '**'
     tags:
       - 'vermis-v*'
   pull_request:
@@ -29,13 +27,16 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y g++ make cppcheck
+          sudo apt-get install -y g++ make cppcheck python3
 
       - name: Build
         run: make
 
       - name: Run cppcheck
-        run: cppcheck --std=c++17 --enable=warning,performance --check-level=exhaustive --error-exitcode=1 .
+        run: make lint
+
+      - name: Run tests and require 90% line coverage
+        run: make coverage
 
       - name: Package Linux executable
         run: tar -czf vermis-linux-x86_64.tar.gz vermes

@@ -66,11 +66,15 @@ int roll(std::mt19937& random, int sides) {
 }
 
 BattleResult fightCatacombEnemy(Character& hero, CatacombEnemy enemy) {
+    std::mt19937 random{std::random_device{}()};
+    return fightCatacombEnemy(hero, enemy, random);
+}
+
+BattleResult fightCatacombEnemy(Character& hero, CatacombEnemy enemy, std::mt19937& random) {
     const bool boss = enemy == CatacombEnemy::Abomination;
     const Encounter& encounter = encounterFor(enemy);
     Opponent target{encounter.hp, encounter.defense, true};
     Combat combat(hero, target);
-    std::mt19937 random{std::random_device{}()};
     bool opening = false;
     bool fractured = false;
     std::size_t moveIndex = 0;

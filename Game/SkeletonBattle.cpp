@@ -34,9 +34,13 @@ int roll(std::mt19937& random, int sides) {
 }
 
 BattleResult fightSkeleton(Character& hero) {
+    std::mt19937 random{std::random_device{}()};
+    return fightSkeleton(hero, random);
+}
+
+BattleResult fightSkeleton(Character& hero, std::mt19937& random) {
     Opponent skeleton{SkeletonMaxHp, SkeletonDefense, true};
     Combat combat(hero, skeleton);
-    std::mt19937 random{std::random_device{}()};
     std::size_t moveIndex = 0;
     bool counterattackReady = false;
 
