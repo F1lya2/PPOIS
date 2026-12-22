@@ -14,9 +14,9 @@
 
 namespace {
 void printScene(const Scene& scene, TextStyle style, std::string_view illustration = {}) {
-    std::cout << "\n== ";
-    Console::printStyled(scene.title, style);
-    std::cout << " ==\n" << illustration << scene.description << '\n';
+    Console::printHeading(scene.title, style);
+    std::cout << illustration;
+    Console::typeDescription(scene.description);
 }
 
 void printItem(const Item& entry) {
@@ -49,7 +49,7 @@ void printWeapon(const Character& hero) {
 
 void Game::run() {
     while (std::cin) {
-        std::cout << "\n=== VERMIS ===\n";
+        Console::printHeading("VERMIS", TextStyle::Cold, "===");
         switch (Console::choose({"Новая игра", "Загрузить игру", "Выход"})) {
             case 1:
                 if (selectHero()) {
@@ -87,8 +87,11 @@ bool Game::selectHero() {
         const auto id = static_cast<HeroId>(choice - 1);
         const HeroProfile& entry = profile(id);
         const Character hero(id);
-        std::cout << '\n' << entry.name << '\n' << entry.description
-                  << "\n\nПредыстория:\n" << entry.background << "\n\n";
+        std::cout << '\n' << entry.name << '\n';
+        Console::typeDescription(entry.description);
+        std::cout << "\nПредыстория:\n";
+        Console::typeDescription(entry.background);
+        std::cout << '\n';
         printModifiers(hero);
         printItem(item(entry.startingItem));
         std::cout << '\n' << heroPortrait(id);
@@ -112,14 +115,29 @@ void Game::playChapter() {
             stage == ChapterStage::Outskirts ? "Отправиться на кладбище" :
             resolvedCoffin ? "Подняться к величественному могильнику" :
             stage == ChapterStage::GrandTomb ? "Пойти ко входу в усыпальницу" :
-            stage == ChapterStage::CryptEntrance ? "Посмотреть итог главы" : "Подойти к гробу",
+            stage == ChapterStage::CryptEntrance ? "Посмотреть итог главы" :
+            stage >= ChapterStage::PaupersCatacombs ? "Осмотреться" : "Подойти к гробу",
             "Персонаж и состояния", "Инвентарь", "Сохранить игру", "Главное меню"
         };
         if (stage == ChapterStage::GrandTomb) {
             options.emplace_back("Подойти к рыцарю");
+        } else if (stage == ChapterStage::CryptEntrance) {
+            options.emplace_back("Спуститься в Катакомбы бедняков");
         }
 
-        switch (Console::choose(options)) {
+        const auto catacombActions = catacombChoices();
+        for (const auto& choice : catacombActions) {
+            options.emplace_back(choice.first);
+        }
+        const int choice = Console::choose(options);
+        if (!catacombActions.empty() && choice >= 6) {
+            if (!performCatacombAction(catacombActions.at(static_cast<std::size_t>(choice - 6)).second)) {
+                return;
+            }
+            continue;
+        }
+
+        switch (choice) {
             case 1:
                 if (stage == ChapterStage::Outskirts) {
                     state_.stage = ChapterStage::Cemetery;
@@ -132,6 +150,8 @@ void Game::playChapter() {
                     showScene();
                 } else if (stage == ChapterStage::CryptEntrance) {
                     showChapterSummary();
+                } else if (stage >= ChapterStage::PaupersCatacombs) {
+                    showScene();
                 } else if (!chooseAtCemetery()) {
                     return;
                 }
@@ -147,7 +167,12 @@ void Game::playChapter() {
                                                    : "Ошибка записи сохранения.\n");
                 break;
             case 6:
-                talkToKnight();
+                if (stage == ChapterStage::GrandTomb) {
+                    talkToKnight();
+                } else if (stage == ChapterStage::CryptEntrance) {
+                    state_.stage = ChapterStage::PaupersCatacombs;
+                    showScene();
+                }
                 break;
             default:
                 return;
@@ -178,13 +203,39 @@ void Game::showScene() const {
             printScene(Story::cryptEntrance(), TextStyle::Cold);
             std::cout << "\nКонец первой главы.\n";
             break;
+        case ChapterStage::PaupersCatacombs:
+            printScene(Story::paupersCatacombs(), TextStyle::Cold);
+            break;
+        case ChapterStage::MotherMonument: {
+            printScene(Story::motherMonument(), TextStyle::Knight);
+            const auto& text = Story::motherMonumentText();
+            std::cout << '\n';
+            Console::typeDescription(text.inscription, TextStyle::Knight);
+            std::cout << '\n';
+            Console::typeDescription(text.instruction, TextStyle::Cold);
+            std::cout << '\n';
+            Console::typeDescription(text.prayer);
+            break;
+        }
+        case ChapterStage::OctagonalOssuary:
+            printScene(Story::octagonalOssuary(), TextStyle::Cold);
+            break;
+        case ChapterStage::BonebreakerHall:
+            printScene(Story::bonebreakerHall(), TextStyle::Cold);
+            break;
+        case ChapterStage::FarTunnel:
+            printScene(Story::farTunnel(), TextStyle::Cold);
+            break;
+        case ChapterStage::CatacombsExit:
+            printScene(Story::catacombsExit(), TextStyle::Cold);
+            break;
     }
 }
 
 void Game::showChapterSummary() const {
     const Character& hero = state_.hero;
-    std::cout << "\n== Итог первой главы ==\n"
-              << "Герой дошёл до входа в усыпальницу.\n"
+    Console::printHeading("Итог первой главы", TextStyle::Cold);
+    std::cout << "Герой дошёл до входа в усыпальницу.\n"
               << (hero.states().has(Effect::Curse)
                       ? "Мёртвый воин побеждён. Свистящая смерть была взята.\n"
                       : "Свистящая смерть осталась в гробу.\n");

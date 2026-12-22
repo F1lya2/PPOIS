@@ -1,7 +1,7 @@
 #pragma once
 
-class Character;
+#include "BattleResult.hpp"
 
-enum class BattleResult { Victory, Defeat, Interrupted };
+class Character;
 
 BattleResult fightSkeleton(Character& hero);

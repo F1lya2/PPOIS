@@ -34,6 +34,8 @@ void Character::takeDamage(int damage) {
     hp_ -= std::clamp(damage, 0, hp_);
 }
 
+void Character::recover() { hp_ = maxHp(); }
+
 std::string Character::healthBar(std::size_t width) const {
     return formatHealthBar(hp_, maxHp(), width);
 }
