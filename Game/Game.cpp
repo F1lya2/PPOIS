@@ -230,7 +230,7 @@ void Game::showScene() const {
             printAnimatedScene(Story::bonebreakerHall(), TextStyle::Cold, HeroPortraitView{SceneArt::Bonebreaker});
             break;
         case ChapterStage::FarTunnel:
-            printScene(Story::farTunnel(), TextStyle::Cold);
+            printAnimatedScene(Story::farTunnel(), TextStyle::Cold, HeroPortraitView{SceneArt::EndOfThePath});
             break;
         case ChapterStage::CatacombsExit:
             printScene(Story::catacombsExit(), TextStyle::Cold);
