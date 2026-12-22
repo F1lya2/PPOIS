@@ -1,6 +1,8 @@
 #include "Game.hpp"
 
 #include "CatacombBattle.hpp"
+#include "HeroPortrait.hpp"
+#include "SceneArt.hpp"
 #include "../Console.hpp"
 #include "../Story/Story.hpp"
 
@@ -68,6 +70,7 @@ bool Game::performCatacombAction(CatacombAction action) {
             Console::pauseFor(400ms);
             Console::shakeLine("Кости срастаются перед тобой.", TextStyle::Danger);
             Console::printHeading(boss.title, TextStyle::Danger);
+            std::cout << HeroPortraitView{SceneArt::DecayIncarnate} << '\n';
             Console::typeDescription(boss.description);
             if (Console::choose({"Вступить в бой", "Отойти"}) != 1) {
                 return true;
@@ -118,6 +121,7 @@ bool Game::performCatacombAction(CatacombAction action) {
             if (!state_.catacombs.hunterDefeated) {
                 const Scene& hunters = Story::stoneHunters();
                 Console::printHeading(hunters.title, TextStyle::Danger);
+                std::cout << HeroPortraitView{SceneArt::StoneHunters} << '\n';
                 Console::typeDescription(hunters.description);
                 if (Console::choose({"Рискнуть и взять клинок", "Отойти от саркофага"}) != 1) {
                     return true;

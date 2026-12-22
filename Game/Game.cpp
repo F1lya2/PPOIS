@@ -19,6 +19,12 @@ void printScene(const Scene& scene, TextStyle style, std::string_view illustrati
     Console::typeDescription(scene.description);
 }
 
+void printAnimatedScene(const Scene& scene, TextStyle style, const HeroPortraitView& illustration) {
+    Console::printHeading(scene.title, style);
+    std::cout << illustration << '\n';
+    Console::typeDescription(scene.description);
+}
+
 void printItem(const Item& entry) {
     std::cout << '\n' << entry.name << '\n' << entry.description << '\n';
 }
@@ -200,14 +206,14 @@ void Game::showScene() const {
             printScene(Story::grandTomb(), TextStyle::Cold);
             break;
         case ChapterStage::CryptEntrance:
-            printScene(Story::cryptEntrance(), TextStyle::Cold);
+            printAnimatedScene(Story::cryptEntrance(), TextStyle::Cold, HeroPortraitView{SceneArt::CryptEntrance});
             std::cout << "\nКонец первой главы.\n";
             break;
         case ChapterStage::PaupersCatacombs:
-            printScene(Story::paupersCatacombs(), TextStyle::Cold);
+            printAnimatedScene(Story::paupersCatacombs(), TextStyle::Cold, HeroPortraitView{SceneArt::PaupersCatacombs});
             break;
         case ChapterStage::MotherMonument: {
-            printScene(Story::motherMonument(), TextStyle::Knight);
+            printAnimatedScene(Story::motherMonument(), TextStyle::Knight, HeroPortraitView{SceneArt::MotherMonument});
             const auto& text = Story::motherMonumentText();
             std::cout << '\n';
             Console::typeDescription(text.inscription, TextStyle::Knight);
@@ -221,10 +227,10 @@ void Game::showScene() const {
             printScene(Story::octagonalOssuary(), TextStyle::Cold);
             break;
         case ChapterStage::BonebreakerHall:
-            printScene(Story::bonebreakerHall(), TextStyle::Cold);
+            printAnimatedScene(Story::bonebreakerHall(), TextStyle::Cold, HeroPortraitView{SceneArt::Bonebreaker});
             break;
         case ChapterStage::FarTunnel:
-            printScene(Story::farTunnel(), TextStyle::Cold);
+            printAnimatedScene(Story::farTunnel(), TextStyle::Cold, HeroPortraitView{SceneArt::EndOfThePath});
             break;
         case ChapterStage::CatacombsExit:
             printScene(Story::catacombsExit(), TextStyle::Cold);
@@ -296,6 +302,7 @@ void Game::talkToKnight() {
     using namespace std::chrono_literals;
 
     printScene(Story::lonelyKnight(), TextStyle::Cold);
+    std::cout << '\n' << HeroPortraitView{SceneArt::LonelyKnight};
     const auto& lines = Story::knightLines();
     for (std::size_t i = 0; i < lines.size(); ++i) {
         std::cout << '\n';
