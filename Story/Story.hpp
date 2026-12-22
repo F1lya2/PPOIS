@@ -10,6 +10,12 @@ struct Scene {
     const char* description;
 };
 
+struct MonumentText {
+    std::string_view inscription;
+    std::string_view instruction;
+    std::string_view prayer;
+};
+
 class Story {
 public:
     static const Scene& outskirts();
@@ -25,6 +31,7 @@ public:
     static const Scene& bonebreakerHall();
     static const Scene& octagonalOssuary();
     static const Scene& motherMonument();
+    static const MonumentText& motherMonumentText();
     static const Scene& lonelyKnight();
     static const std::array<std::string_view, 4>& knightLines();
     static const Scene& grandTomb();

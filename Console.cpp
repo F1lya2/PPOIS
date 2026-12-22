@@ -92,9 +92,9 @@ void Console::typeLine(std::string_view text, TextStyle style,
     std::cout << '\n';
 }
 
-void Console::typeDescription(std::string_view text) {
+void Console::typeDescription(std::string_view text, TextStyle style) {
     using namespace std::chrono_literals;
-    typeLine(text, TextStyle::Default, 5ms);
+    typeLine(text, style, 5ms);
 }
 
 void Console::blinkLine(std::string_view text, TextStyle style) {

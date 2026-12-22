@@ -206,9 +206,17 @@ void Game::showScene() const {
         case ChapterStage::PaupersCatacombs:
             printScene(Story::paupersCatacombs(), TextStyle::Cold);
             break;
-        case ChapterStage::MotherMonument:
+        case ChapterStage::MotherMonument: {
             printScene(Story::motherMonument(), TextStyle::Knight);
+            const auto& text = Story::motherMonumentText();
+            std::cout << '\n';
+            Console::typeDescription(text.inscription, TextStyle::Knight);
+            std::cout << '\n';
+            Console::typeDescription(text.instruction, TextStyle::Cold);
+            std::cout << '\n';
+            Console::typeDescription(text.prayer);
             break;
+        }
         case ChapterStage::OctagonalOssuary:
             printScene(Story::octagonalOssuary(), TextStyle::Cold);
             break;
