@@ -70,6 +70,7 @@ bool Game::performCatacombAction(CatacombAction action) {
             Console::pauseFor(400ms);
             Console::shakeLine("Кости срастаются перед тобой.", TextStyle::Danger);
             Console::printHeading(boss.title, TextStyle::Danger);
+            std::cout << HeroPortraitView{SceneArt::DecayIncarnate} << '\n';
             Console::typeDescription(boss.description);
             if (Console::choose({"Вступить в бой", "Отойти"}) != 1) {
                 return true;
