@@ -227,7 +227,7 @@ void Game::showScene() const {
             printScene(Story::octagonalOssuary(), TextStyle::Cold);
             break;
         case ChapterStage::BonebreakerHall:
-            printScene(Story::bonebreakerHall(), TextStyle::Cold);
+            printAnimatedScene(Story::bonebreakerHall(), TextStyle::Cold, HeroPortraitView{SceneArt::Bonebreaker});
             break;
         case ChapterStage::FarTunnel:
             printScene(Story::farTunnel(), TextStyle::Cold);
