@@ -9,7 +9,7 @@
 
 enum class HeroId { WanderingAngel, Seer, ChildSeeker, FallenHero, PrincessNail, Count };
 enum class Stat { Strength, Constitution, Dexterity, Intellect, Wisdom, Charisma, Count };
-enum class ItemId { None, SerpentFang, HerbPouch, WhistlingDeath, MotherDoll, BrokenBadge, TokenOfLoyalty, SeveredFinger, Count };
+enum class ItemId { None, SerpentFang, HerbPouch, WhistlingDeath, MotherDoll, BrokenBadge, TokenOfLoyalty, SeveredFinger, StoneSkullHalf, Bonebreaker, Count };
 
 using Modifiers = std::array<int, static_cast<std::size_t>(Stat::Count)>;
 
@@ -44,6 +44,7 @@ public:
     int hp() const;
     int maxHp() const;
     void takeDamage(int damage);
+    void recover();
 
     // Returns a text health bar, for example: [████████░░] 8/10.
     std::string healthBar(std::size_t width = 10) const;

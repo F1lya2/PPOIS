@@ -14,11 +14,15 @@ bool SaveFile::write(const GameState& state) const {
     }
 
     const Character& hero = state.hero;
-    out << "VERMIS_SAVE 2\n"
+    const auto& progress = state.catacombs;
+    out << "VERMIS_SAVE 3\n"
         << static_cast<int>(state.stage) << ' ' << static_cast<int>(hero.id_) << ' '
         << hero.hp_ << ' ' << static_cast<int>(hero.equipped_) << ' '
         << hero.states_.has(Effect::Curse) << ' ' << hero.whistleUsed_ << '\n'
-        << state.knightSearched << '\n' << hero.inventory_.size();
+        << state.knightSearched << '\n'
+        << progress.ossuaryCleared << ' ' << progress.skullPlaced << ' ' << progress.blessed << ' '
+        << progress.hunterDefeated << ' ' << progress.bonebreakerTaken << ' ' << progress.bossDefeated << '\n'
+        << hero.inventory_.size();
     for (ItemId id : hero.inventory_) {
         out << ' ' << static_cast<int>(id);
     }
@@ -47,20 +51,34 @@ bool SaveFile::read(GameState& state) const {
     bool cursed = false;
     bool whistleUsed = false;
     bool knightSearched = false;
+    CatacombProgress progress;
     int count = 0;
 
     if (!(in >> signature >> version) || signature != "VERMIS_SAVE" ||
-        (version != 1 && version != 2) ||
+        (version < 1 || version > 3) ||
         !(in >> stage >> heroId >> hp >> equipped >> cursed >> whistleUsed) ||
-        (version == 2 && !(in >> knightSearched)) || !(in >> count) ||
-        stage < 0 || stage > static_cast<int>(ChapterStage::CryptEntrance) ||
+        (version >= 2 && !(in >> knightSearched)) ||
+        (version >= 3 && !(in >> progress.ossuaryCleared >> progress.skullPlaced >> progress.blessed
+                             >> progress.hunterDefeated >> progress.bonebreakerTaken >> progress.bossDefeated)) ||
+        !(in >> count) ||
+        stage < 0 || stage > static_cast<int>(ChapterStage::CatacombsExit) ||
         heroId < 0 || heroId >= static_cast<int>(HeroId::Count) ||
         equipped < 0 || equipped >= static_cast<int>(ItemId::Count) ||
-        count < 0 || count > (knightSearched ? 3 : 2)) {
+        count < 0 || count > 2 + knightSearched + (progress.ossuaryCleared && !progress.skullPlaced) + progress.bonebreakerTaken) {
         return false;
     }
 
     const auto chapter = static_cast<ChapterStage>(stage);
+    const bool hasCatacombProgress = progress.ossuaryCleared || progress.skullPlaced ||
+                                     progress.blessed || progress.hunterDefeated ||
+                                     progress.bonebreakerTaken || progress.bossDefeated;
+    if ((chapter < ChapterStage::PaupersCatacombs && hasCatacombProgress) ||
+        (progress.skullPlaced && !progress.ossuaryCleared) ||
+        ((chapter == ChapterStage::BonebreakerHall || progress.hunterDefeated) && !progress.skullPlaced) ||
+        (progress.bonebreakerTaken && !progress.hunterDefeated) ||
+        (chapter == ChapterStage::CatacombsExit && !progress.bossDefeated)) {
+        return false;
+    }
     const bool passedCoffin = chapter >= ChapterStage::GrandTomb;
     const bool bladeTaken = chapter == ChapterStage::BladeTaken ||
                             (passedCoffin && cursed);
@@ -81,7 +99,10 @@ bool SaveFile::read(GameState& state) const {
         const bool isStartingItem = value == static_cast<int>(profile(id).startingItem);
         const bool isLoot = bladeTaken && value == static_cast<int>(ItemId::WhistlingDeath);
         const bool isKnightLoot = knightSearched && value == static_cast<int>(ItemId::SeveredFinger);
-        if ((!isStartingItem && !isLoot && !isKnightLoot) || !hero.addItem(static_cast<ItemId>(value))) {
+        const bool isSkull = progress.ossuaryCleared && !progress.skullPlaced &&
+                             value == static_cast<int>(ItemId::StoneSkullHalf);
+        const bool isBonebreaker = progress.bonebreakerTaken && value == static_cast<int>(ItemId::Bonebreaker);
+        if ((!isStartingItem && !isLoot && !isKnightLoot && !isSkull && !isBonebreaker) || !hero.addItem(static_cast<ItemId>(value))) {
             return false;
         }
     }
@@ -98,6 +119,6 @@ bool SaveFile::read(GameState& state) const {
     }
     hero.hp_ = hp;
     hero.whistleUsed_ = whistleUsed;
-    state = {std::move(hero), chapter, knightSearched};
+    state = {std::move(hero), chapter, knightSearched, progress};
     return true;
 }
